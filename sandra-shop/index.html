@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sandra Shop — robes & ensembles, Porto-Novo">
+<meta property="og:description" content="Choisissez vos robes et ensembles, commandez directement sur WhatsApp.">
+<meta property="og:image" content="https://prunelhoungue-lang.github.io/volt-bloc/sandra-shop/images/p07.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Sandra Shop — robes & ensembles</title>
+<style>
+:root{--bg:#f6f6f8;--ink:#111827;--mute:#6b7280;--line:#e7e7ec;--pri:#111827;--acc:#e11d48;--wa:#1faa59;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,Roboto,sans-serif;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.demo{background:#000;color:#fff;font-size:13px;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.demo a{color:#ffd28a}
+header{background:var(--pri);color:#fff;padding:20px 16px 16px}
+header .row{display:flex;align-items:center;gap:14px}
+.logo{flex:none;width:56px;height:56px;border-radius:16px;background:#ffffff2a;display:flex;align-items:center;justify-content:center;font-size:30px}
+header h1{margin:0;font-size:22px;line-height:1.15}
+header p{margin:3px 0 0;opacity:.8;font-size:14px}
+.chipline{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pill{background:#ffffff1f;border-radius:999px;padding:4px 11px;font-size:13px}
+.search{margin-top:14px}
+.search input{width:100%;border:0;border-radius:12px;padding:12px 14px;background:#fff;color:var(--ink)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none;border-bottom:1px solid var(--line)}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:900px;margin:0 auto;padding:12px 12px 130px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.pic{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:72px;background:#f1f1f4}
+.pic img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:10px;left:10px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:#fff;background:var(--acc)}
+.badge.out{background:#6b7280}
+.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body b{font-size:15px;line-height:1.25}
+.body small{color:var(--mute);font-size:13px;line-height:1.3}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:auto}
+.price span{font-weight:800;font-size:17px}
+.price s{color:var(--mute);font-size:13px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:14px;background:#fff;width:100%}
+.add{border:0;border-radius:11px;padding:10px;font-weight:700;background:var(--pri);color:#fff;cursor:pointer}
+.add:disabled{background:#d1d5db;color:#6b7280;cursor:default}
+.card.out .pic{filter:grayscale(1);opacity:.6}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none;z-index:10}
+.bar.on{display:block}
+.bar .in{max-width:900px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.bar .tot{flex:1;min-width:0}
+.bar .tot small{color:var(--mute);display:block}
+.bar .tot b{font-size:19px}
+.btn{border:0;border-radius:12px;padding:14px 16px;font-weight:700;font-size:16px;cursor:pointer;background:var(--wa);color:#fff}
+.btn.gh{background:#f3f4f6;color:var(--ink)}
+dialog{border:0;border-radius:18px;padding:0;width:min(94vw,480px);max-height:92vh;color:var(--ink)}
+dialog::backdrop{background:#0008}
+form{padding:18px;display:flex;flex-direction:column;gap:10px}
+form h3{margin:0}
+.line{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.line .n{flex:1;min-width:0;font-size:14px}
+.line .n small{display:block;color:var(--mute)}
+.q{display:flex;align-items:center;gap:8px}
+.q button{width:32px;height:32px;border-radius:50%;border:0;background:#f3f4f6;font-size:18px;font-weight:700;cursor:pointer}
+.sum{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding-top:4px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="row"><div class="logo" id="logo"></div><div><h1 id="nom"></h1><p id="slogan"></p></div></div>
+ <div class="chipline" id="infos"></div>
+ <div class="search"><input id="q" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher"></div>
+</header>
+<nav id="cats"></nav>
+<main><div class="grid" id="grid"></div></main>
+
+<div class="bar" id="bar"><div class="in">
+ <div class="tot"><small id="nb"></small><b id="tot"></b></div>
+ <button class="btn" id="go">Voir mon panier</button>
+</div></div>
+
+<dialog id="dlg"><form id="form" method="dialog">
+ <h3>Mon panier</h3>
+ <div id="lines"></div>
+ <div class="sum"><span>Total</span><span id="sum"></span></div>
+ <label>Ton prénom<input name="nom" required maxlength="30"></label>
+ <label>Réception<select name="mode" id="mode"></select></label>
+ <label>Quartier / repère<input name="adr" maxlength="80" placeholder="Ex : Ouando, près de la pharmacie"></label>
+ <label>Remarque<textarea name="rem" rows="2" maxlength="160" placeholder="Ex : couleur noire si possible"></textarea></label>
+ <div class="row2"><button type="button" class="btn gh" id="cancel">Continuer mes achats</button><button class="btn" type="submit">Commander sur WhatsApp</button></div>
+</form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   RÉGLAGES DE LA BOUTIQUE — à changer pour chaque client
+   ============================================================ */
+const BOUTIQUES={
+ sandra:{
+  nom:'Sandra Shop',slogan:'Robes & ensembles · Porto-Novo, Gbôdjè',logo:'👗',couleur:'#9d174d',
+  infos:['📍 Porto-Novo, Gbôdjè','🚚 Livraison','💬 Commande sur WhatsApp'],
+  livraison:0,whatsapp:'2290162249923',sheet:'',
+  // prix = 0 → « Prix sur demande » (en attendant les prix de Sandra)
+  produits:`categorie;nom;description;prix;ancien_prix;image;options;disponible
+Robes;Robe kaftan modèle 39;Ample et confortable;0;;images/p01.jpg;Rouge,Bleu,Gris,Violet;OUI
+Robes;Robe kaftan modèle 23;Ample, col brodé;0;;images/p02.jpg;Vert,Rouge,Bleu,Marron;OUI
+Robes;Robe kaftan modèle 5320;Motifs tie-dye, col brodé;0;;images/p03.jpg;Violet-turquoise,Vert,Orange,Rose-bleu;OUI
+Robes;Robe boubou + foulard;Avec foulard assorti;0;;images/p04.jpg;;OUI
+Robes;Robe chemise à carreaux plissée;Avec ceinture;0;;images/p05.jpg;;OUI
+Robes;Robe longue à volants motif léopard;Col chemise, ceinture;0;;images/p06.jpg;Camel,Blanc,Noir;OUI
+Robes;Robe longue à fleurs et bretelles;Fluide, fleurs en relief;0;;images/p07.jpg;Rose,Bleu ciel,Fuchsia,Jaune,Noir;OUI
+Robes;Robe blanche épaules dénudées;Avec ceinture à nouer;0;;images/p08.jpg;;OUI
+Ensembles femme;Ensemble crop top à volants + jupe longue;Vert anis;0;;images/p09.jpg;;OUI
+Ensembles femme;Ensemble t-shirt court + pantalon large;Imprimé;0;;images/p10.jpg;Rose,Crème,Noir;OUI
+Ensembles homme;Ensemble jogging noir à bandes blanches;Veste zippée + pantalon;0;;images/p11.jpg;;OUI
+Ensembles homme;Ensemble hoodie zippé + pantalon graffiti;Noir;0;;images/p12.jpg;;OUI
+Ensembles homme;Ensemble sweat + jogging Milano;Noir et beige;0;;images/p13.jpg;;OUI
+Ensembles homme;Ensemble hoodie + jogging oversize;Marron, unisexe;0;;images/p14.jpg;;OUI
+Ensembles homme;Ensemble sweat + jogging brodé;Blanc, unisexe;0;;images/p15.jpg;;OUI
+Ensembles homme;Ensemble sweat + jogging imprimé tigre;Gris;0;;images/p16.jpg;;OUI
+Ensembles homme;Ensemble veste + pantalon large à liserés;Noir;0;;images/p17.jpg;;OUI
+Ensembles homme;Ensemble hoodie + pantalon Paris;Noir, broderies fleurs;0;;images/p18.jpg;;OUI
+Ensembles homme;Ensemble t-shirt + pantalon Balance;Marron et blanc;0;;images/p19.jpg;;OUI
+Ensembles homme;Ensemble sweat + jogging blanc et rouge;Blanc;0;;images/p20.jpg;;OUI
+Ensembles homme;Ensemble chemise + pantalon bleu roi;Imprimé fleurs;0;;images/p21.jpg;;OUI
+Ensembles homme;Ensemble sweat col zippé + jogging blanc;Blanc;0;;images/p22.jpg;;OUI
+Ensembles homme;Ensemble chemise + pantalon à motifs;Motifs dorés;0;;images/p23.jpg;Bordeaux,Blanc;OUI
+Ensembles homme;Ensemble hoodie + jogging King;Noir et blanc;0;;images/p24.jpg;;OUI
+Ensembles homme;Ensemble hoodie + jogging bandana;Noir;0;;images/p25.jpg;;OUI
+Ensembles homme;Ensemble sweat col zippé + jogging bicolore;Marron et blanc;0;;images/p26.jpg;;OUI
+Ensembles homme;Ensemble hoodie + pantalon 27;Beige et rouge;0;;images/p27.jpg;;OUI`}
+};
+/* ============================================================ */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>0?new Intl.NumberFormat('fr-FR').format(n)+' F':'Prix sur demande';
+const fmtL=(q,p)=>p>0?fmt(q*p):'prix à confirmer';
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+
+const B=BOUTIQUES.sandra;
+let P=[],cat='Tout',q='';const cart=new Map(); // clé produit|option -> qté
+
+function parse(txt){
+ const sep=txt.split('\n')[0].includes(';')?';':',';
+ const rows=[];let row=[''],i=0,inq=false;
+ for(const ch of txt.replace(/\r/g,'')){
+  if(inq){if(ch==='"'){inq=false}else row[i]+=ch;continue}
+  if(ch==='"'){inq=true}else if(ch===sep){row[++i]=''}else if(ch==='\n'){rows.push(row);row=[''];i=0}else row[i]+=ch;
+ }
+ if(row.join(''))rows.push(row);
+ const h=rows.shift().map(x=>norm(x).trim());
+ const col=n=>h.indexOf(n);
+ return rows.filter(r=>r[col('nom')]&&r[col('nom')].trim()).map((r,k)=>{
+  const g=n=>(r[col(n)]||'').trim();
+  return{id:'p'+k,cat:g('categorie')||'Autres',nom:g('nom'),desc:g('description'),prix:parseInt(g('prix').replace(/\D/g,''))||0,
+   ancien:parseInt(g('ancien_prix').replace(/\D/g,''))||0,img:g('image')||'🛍️',
+   opts:g('options').split(',').map(x=>x.trim()).filter(Boolean),dispo:!/^(non|no|0|epuise)$/i.test(norm(g('disponible')))};
+ });
+}
+
+function header(){
+ document.title=B.nom+' — commande en ligne';
+ document.documentElement.style.setProperty('--pri',B.couleur);
+ $('#logo').textContent=B.logo;$('#nom').textContent=B.nom;$('#slogan').textContent=B.slogan;
+ $('#infos').innerHTML=B.infos.map(x=>`<span class="pill">${esc(x)}</span>`).join('');
+ $('#mode').innerHTML=(B.livraison?`<option value="liv">Livraison (+${fmt(B.livraison)})</option>`:'<option value="liv">Livraison (prix à confirmer)</option>')+'<option value="ret">Je passe récupérer</option>';
+}
+function cats(){
+ const list=['Tout',...new Set(P.map(p=>p.cat))];
+ $('#cats').innerHTML=list.map(c=>`<button class="${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+const img=s=>(/^https?:\/\//.test(s)||/\.(jpe?g|png|webp)$/i.test(s))?`<img src="${esc(s)}" alt="" loading="lazy">`:esc(s);
+function grid(){
+ const w=norm(q).split(/\s+/).filter(Boolean);
+ const r=P.filter(p=>(cat==='Tout'||p.cat===cat)&&w.every(x=>norm(p.nom+' '+p.desc+' '+p.cat).includes(x)));
+ if(!r.length){$('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">Aucun produit trouvé.</div>';return}
+ $('#grid').innerHTML=r.map(p=>`
+ <div class="card${p.dispo?'':' out'}">
+  <div class="pic">${img(p.img)}</div>
+  ${!p.dispo?'<span class="badge out">Épuisé</span>':p.ancien>p.prix?`<span class="badge">-${Math.round(100-p.prix*100/p.ancien)} %</span>`:''}
+  <div class="body"><b>${esc(p.nom)}</b>${p.desc?`<small>${esc(p.desc)}</small>`:''}
+   <div class="price"><span>${fmt(p.prix)}</span>${p.ancien>p.prix?`<s>${fmt(p.ancien)}</s>`:''}</div>
+   ${p.opts.length&&p.dispo?`<select class="opt" id="o-${p.id}" aria-label="Choix">${p.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:''}
+   <button class="add" data-add="${p.id}" ${p.dispo?'':'disabled'}>${p.dispo?'Ajouter au panier':'Épuisé'}</button>
+  </div></div>`).join('');
+}
+function total(){let n=0,t=0;for(const[k,v]of cart){const p=P.find(x=>x.id===k.split('|')[0]);if(p){n+=v;t+=v*p.prix}}return{n,t}}
+function bar(){const{n,t}=total();$('#bar').classList.toggle('on',n>0);$('#nb').textContent=n+(n>1?' articles':' article');$('#tot').textContent=t>0?fmt(t):'Prix à confirmer'}
+function lines(){
+ const L=[...cart].map(([k,v])=>{const[id,o]=k.split('|');const p=P.find(x=>x.id===id);return{k,v,p,o}}).filter(x=>x.p);
+ $('#lines').innerHTML=L.map(x=>`<div class="line"><div class="n">${esc(x.p.nom)}${x.o?`<small>${esc(x.o)}</small>`:''}</div>
+  <div class="q"><button type="button" data-m="${esc(x.k)}">−</button><span>${x.v}</span><button type="button" data-p="${esc(x.k)}">+</button></div><b>${fmtL(x.v,x.p.prix)}</b></div>`).join('');
+ const liv=$('#mode').value==='liv'?B.livraison:0;
+ const q0=L.some(x=>!x.p.prix);
+ $('#sum').textContent=(total().t+liv>0?new Intl.NumberFormat('fr-FR').format(total().t+liv)+' F':'')+(q0?(total().t?' + ':'')+'prix à confirmer':'')+(liv?' (livraison incluse)':'');
+ return L;
+}
+
+$('#cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;cats();grid()}};
+$('#q').oninput=e=>{q=e.target.value;grid()};
+$('#grid').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const id=b.dataset.add;const o=$('#o-'+id);const k=id+'|'+(o?o.value:'');
+ cart.set(k,(cart.get(k)||0)+1);bar();toast('Ajouté au panier ✓')};
+$('#go').onclick=()=>{lines();$('#dlg').showModal()};
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#mode').onchange=lines;
+$('#lines').onclick=e=>{const p=e.target.dataset.p,m=e.target.dataset.m;
+ if(p)cart.set(p,cart.get(p)+1);if(m){cart.set(m,cart.get(m)-1);if(!cart.get(m))cart.delete(m)}
+ bar();if(!cart.size){$('#dlg').close();return}lines()};
+$('#form').onsubmit=e=>{
+ e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const L=lines();
+ const liv=f.mode==='liv'?B.livraison:0;
+ const txt=(B.apercu?'🧪 *APERÇU* — ':'')+`🛍️ *Nouvelle commande — ${B.nom}*\n\n`+L.map(x=>`${x.v} × ${x.p.nom}${x.o?' ('+x.o+')':''} — ${fmtL(x.v,x.p.prix)}`).join('\n')+
+  (liv?`\nLivraison — ${fmt(liv)}`:'')+`\n*Total : ${$('#sum').textContent}*\n\n👤 ${f.nom}\n🚚 ${f.mode==='liv'?'Livraison':'Je passe récupérer'}`+(f.adr?`\n📍 ${f.adr}`:'')+(f.rem?`\n📝 ${f.rem}`:'');
+ window.open('https://wa.me/'+B.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(txt),'_blank','noopener');
+ $('#dlg').close();
+};
+
+async function load(){
+ header();
+ let txt=B.produits;
+ if(B.sheet){try{const r=await fetch(B.sheet+(B.sheet.includes('?')?'&':'?')+'t='+Date.now());if(r.ok)txt=await r.text()}catch(e){console.warn('Tableau injoignable, produits par défaut utilisés')}}
+ P=parse(txt);cats();grid();bar();
+}
+load();
+</script>
+<footer style="text-align:center;color:#6b7280;font-size:12px;padding:0 0 110px">Boutique réalisée par <a href="../services/" style="color:inherit">Prinel</a></footer>
+</body>
+</html>
