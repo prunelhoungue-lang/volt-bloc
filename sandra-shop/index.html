@@ -10,6 +10,8 @@
 <meta property="og:image" content="https://prunelhoungue-lang.github.io/volt-bloc/sandra-shop/images/p07.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <title>Sandra Shop — robes & ensembles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f6f8;--ink:#111827;--mute:#6b7280;--line:#e7e7ec;--pri:#111827;--acc:#e11d48;--wa:#1faa59;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -95,11 +97,56 @@ input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10
 .bar.on~.fab{bottom:calc(86px + env(safe-area-inset-bottom))}
 .card .add{background:var(--pri)}
 
+/* ===== Thème Sandra Shop ===== */
+:root{--bg:#fff7f2;--ink:#2b1630;--mute:#8a6f7e;--line:#f3e1e6;--gold:#e0a526;--g1:#e91e63;--g2:#ff7043;--grad:linear-gradient(135deg,var(--g1),var(--g2))}
+html,body{background:var(--bg);font-family:Poppins,system-ui,sans-serif;color:var(--ink)}
+.hero{height:430px}
+.hero::after{background:linear-gradient(180deg,#2b163000 35%,#2b1630f0 90%)}
+.hero .brandtop{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;background:#2b1630b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:6px 16px 6px 6px;border-radius:999px;z-index:3;display:flex;align-items:center;gap:10px;color:#fff}
+.hero .brandtop .lg{width:44px;height:44px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:24px;box-shadow:0 4px 14px #0006;border:2px solid #fff}
+.hero .brandtop b{font-family:'Playfair Display',Georgia,serif;font-size:22px;letter-spacing:.5px;text-shadow:0 2px 8px #0008}
+.hero .tag{background:var(--gold);color:#2b1630}
+.hero h2{font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:800;text-shadow:0 2px 12px #0008}
+.hero a{background:var(--grad);color:#fff;padding:13px 20px;border-radius:999px;box-shadow:0 8px 20px #e91e6366}
+header{background:#fff!important;color:var(--ink)!important;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+header .row{display:none}
+.chipline{margin-top:0!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+.chipline::-webkit-scrollbar{display:none}
+.pill{flex:none;white-space:nowrap}
+.search{margin-top:12px!important}
+.pill{background:#fdecef!important;color:#b0174f;font-weight:600}
+.search input{background:#fff7f2!important;border:1.5px solid #f3cbd6!important;border-radius:999px!important;padding:12px 18px!important}
+.steps .in{border:0;background:linear-gradient(135deg,#fff,#fff0f3);box-shadow:0 6px 20px #e91e6314}
+.steps b{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;background:#fff;display:flex!important;align-items:center;justify-content:center;box-shadow:0 3px 10px #e91e6322}
+.steps span{color:var(--ink);font-weight:500}
+nav{background:var(--bg)!important;border-bottom:0!important}
+nav button{border:1.5px solid #f3cbd6!important;color:var(--ink);font-weight:600;background:#fff}
+nav button.on{background:var(--grad)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 12px #e91e6340}
+.sec h3{font-family:'Playfair Display',Georgia,serif;font-size:24px}
+.card{border:0!important;border-radius:20px!important;box-shadow:0 6px 22px #2b163014;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.pic{background:#fdeff3!important}
+.body b{font-weight:600;font-size:14.5px}
+.price span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700;font-size:16px}
+.opt{border:1.5px solid #f3cbd6!important;border-radius:999px!important;padding:8px 12px!important;background:#fff7f2!important;font-family:inherit}
+.card .add{background:var(--grad)!important;border-radius:999px!important;font-family:inherit;box-shadow:0 4px 12px #e91e6340}
+.card .add::before{content:"🛍️ "}
+.badge{background:var(--gold)!important;color:#2b1630!important}
+.bar{border-top:0!important;box-shadow:0 -6px 24px #2b16301f}
+.bar .btn,.row2 .btn[type=submit]{background:var(--grad)!important;border-radius:999px!important;font-family:inherit}
+dialog{border-radius:24px!important}
+form h3{font-family:'Playfair Display',Georgia,serif;font-size:24px}
+input,select,textarea{font-family:inherit!important;border-radius:14px!important}
+.fab{background:#25d366!important}
+footer{padding-bottom:120px!important}
+footer .fin{max-width:900px;margin:24px auto 10px;padding:22px 16px;background:var(--grad);color:#fff;border-radius:24px 24px 0 0;text-align:center}
+footer .fin b{font-family:'Playfair Display',Georgia,serif;font-size:22px;display:block}
 </style>
 </head>
 <body>
 
 <section class="hero">
+ <div class="brandtop"><div class="lg">S</div><b>Sandra Shop</b></div>
  <div class="ph"><img src="images/p04.jpg" alt="" style="object-position:50% 35%"><img src="images/p01.jpg" alt="" style="object-position:40% 60%"><img src="images/p03.jpg" alt="" style="object-position:70% 60%"></div>
  <div class="tx"><span class="tag">✨ NOUVELLE COLLECTION</span><h2>Robes & ensembles<br>tendance</h2><p>Commandez en 2 clics sur WhatsApp 📲</p><a href="#grid">Voir la collection 👇</a></div>
 </section>
@@ -141,7 +188,7 @@ input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10
    ============================================================ */
 const BOUTIQUES={
  sandra:{
-  nom:'Sandra Shop',slogan:'Robes & ensembles · Porto-Novo, Gbôdjè',logo:'S',couleur:'#9d174d',
+  nom:'Sandra Shop',slogan:'Robes & ensembles · Porto-Novo, Gbôdjè',logo:'S',couleur:'#c2185b',
   infos:['📍 Porto-Novo, Gbôdjè','🚚 Livraison selon la distance','💬 Commande sur WhatsApp'],
   livraison:0,whatsapp:'2290162249923',sheet:'',
   // prix = 0 → « Prix sur demande » (en attendant les prix de Sandra)
@@ -272,6 +319,6 @@ async function load(){
 }
 load();
 </script>
-<footer style="text-align:center;color:#6b7280;font-size:12px;padding:0 0 110px">Boutique réalisée par <a href="../services/" style="color:inherit">Prinel</a></footer>
+<footer style="text-align:center;color:#8a6f7e;font-size:12px;padding:0 12px 110px"><div class="fin"><b>Sandra Shop</b>📍 Porto-Novo, Gbôdjè · 🚚 Livraison selon la distance<br>💬 Commandes et questions sur WhatsApp</div>Boutique réalisée par <a href="../services/" style="color:inherit">Prinel</a></footer>
 </body>
 </html>
