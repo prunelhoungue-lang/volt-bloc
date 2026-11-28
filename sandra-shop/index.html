@@ -141,7 +141,21 @@ input,select,textarea{font-family:inherit!important;border-radius:14px!important
 footer{padding-bottom:120px!important}
 footer .fin{max-width:900px;margin:24px auto 10px;padding:22px 16px;background:var(--grad);color:#fff;border-radius:24px 24px 0 0;text-align:center}
 footer .fin b{font-family:'Playfair Display',Georgia,serif;font-size:22px;display:block}
+/* ===== Variante Luxe noir & or (?theme=luxe) ===== */
+html.luxe{--bg:#faf6ef;--ink:#1a1a1a;--mute:#7a6e5d;--line:#eadfcb;--gold:#c9a227;--g1:#b8860b;--g2:#e6c35c;--grad:linear-gradient(135deg,#a67c00,#e6c35c)}
+html.luxe .hero::after{background:linear-gradient(180deg,#0000 35%,#0d0d0df2 90%)}
+html.luxe .hero .brandtop{background:#0d0d0dcc}
+html.luxe .hero .brandtop .lg{background:#0d0d0d;color:#e6c35c;border-color:#e6c35c}
+html.luxe .hero .tag{background:#0d0d0d;color:#e6c35c;border:1px solid #e6c35c}
+html.luxe .hero a,html.luxe .card .add,html.luxe .bar .btn,html.luxe .row2 .btn[type=submit],html.luxe nav button.on{background:#0d0d0d!important;color:#e6c35c!important;box-shadow:0 4px 12px #0003}
+html.luxe .pill{background:#f4ead4!important;color:#8a6a00}
+html.luxe .search input,html.luxe .opt,html.luxe nav button{border-color:#e3d3ad!important}
+html.luxe .price span{background:none;color:#a67c00;-webkit-text-fill-color:#a67c00}
+html.luxe .steps .in{background:linear-gradient(135deg,#fff,#fbf3e2);box-shadow:0 6px 20px #a67c0014}
+html.luxe footer .fin{background:#0d0d0d;color:#e6c35c}
+html.luxe .card{box-shadow:0 6px 22px #1a1a1a12}
 </style>
+<script>if(new URLSearchParams(location.search).get('theme')==='luxe')document.documentElement.classList.add('luxe')</script>
 </head>
 <body>
 
