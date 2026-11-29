@@ -461,7 +461,7 @@ const A = window.A = {
   },
   async clearCart() { if (await ask('Vider le panier ?', 'Tous les plats seront retirés.', 'Vider', true)) { S.cart = null; save(); render(); } },
   checkout() {
-    if (!me() || me().role !== 'client') { S.after = '#/address?next=pay'; save(); toast('Crée ton compte pour commander.'); return go('#/register'); }
+    if (!me()) { S.after = '#/address?next=pay'; save(); toast('Crée ton compte pour commander.'); return go('#/register'); }
     go('#/address?next=pay');
   },
   pay(m) { S.payMethod = m; save(); document.querySelectorAll('.pm').forEach(b => b.classList.toggle('on', b.dataset.m === m)); const x = $('#mmphone'); if (x) x.style.display = m === 'cash' ? 'none' : ''; },
