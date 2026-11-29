@@ -335,6 +335,7 @@ function authErr(e) {
     'auth/operation-not-allowed': 'Connexion désactivée : active « E-mail/Mot de passe » dans Firebase.',
     'auth/configuration-not-found': 'Connexion désactivée : active « E-mail/Mot de passe » dans Firebase.',
     'auth/weak-password': 'Mot de passe trop faible (6 caractères minimum).',
+    'auth/admin-restricted-operation': 'Commande sans compte désactivée : active « Anonyme » dans Firebase.',
   }[c];
   if (msg) toast(msg); else fbErr(e);
 }
@@ -393,6 +394,7 @@ const A = window.A = {
     if (pass.length < 6) return toast('Le mot de passe doit avoir au moins 6 caractères.');
     btn.disabled = true;
     try {
+      if (FB.auth.currentUser && FB.auth.currentUser.isAnonymous) await FB.signOut(FB.auth);
       S.pendingProfile = { name, phone, email, role: 'client', created: Date.now() };
       const cred = await FB.createUserWithEmailAndPassword(FB.auth, phoneMail(phone), pass);
       await FB.setDoc(FB.doc(FB.db, 'users', cred.user.uid), S.pendingProfile);
@@ -406,13 +408,15 @@ const A = window.A = {
     if (!phone) return toast('Numéro invalide : 10 chiffres, ex. 01 97 12 34 56.');
     btn.disabled = true;
     try {
+      if (FB.auth.currentUser && FB.auth.currentUser.isAnonymous) await FB.signOut(FB.auth);
       await FB.signInWithEmailAndPassword(FB.auth, phoneMail(phone), f.pass.value);
       S.guest = false; const nxt = S.after; S.after = null; save();
       setTimeout(() => go(nxt || spaceHome()), 400);
     } catch (x) { btn.disabled = false; authErr(x); }
   },
   async logout() {
-    if (!await ask('Se déconnecter ?', 'Tu pourras te reconnecter avec ton numéro et ton mot de passe.', 'Se déconnecter', true)) return;
+    const g = me() && me().guest;
+    if (!await ask('Se déconnecter ?', g ? 'Tu commandes sans compte : tes commandes ne seront plus visibles sur ce téléphone.' : 'Tu pourras te reconnecter avec ton numéro et ton mot de passe.', 'Se déconnecter', true)) return;
     S.guest = false; S.cart = null; save(); await FB.signOut(FB.auth); go('#/splash');
   },
   forgot() {
@@ -461,8 +465,31 @@ const A = window.A = {
   },
   async clearCart() { if (await ask('Vider le panier ?', 'Tous les plats seront retirés.', 'Vider', true)) { S.cart = null; save(); render(); } },
   checkout() {
-    if (!me()) { S.after = '#/address?next=pay'; save(); toast('Crée ton compte pour commander.'); return go('#/register'); }
+    if (!me()) {
+      // Commander sans compte : juste le nom et le numéro pour la livraison
+      S.after = '#/address?next=pay'; save();
+      sheet(`<h3>Pour la livraison</h3><p class="muted sm">Ton nom et ton numéro, pour que le livreur puisse t'appeler. Pas besoin de mot de passe.</p>
+        <form onsubmit="A.guestOrder(event)"><div class="field">${ic('user', 20)}<input name="name" placeholder="Ton nom" autocomplete="name" required></div>
+        <div class="field">${ic('phone', 20)}<input name="phone" type="tel" inputmode="tel" placeholder="Ton numéro (01 …)" autocomplete="tel" required></div>
+        <button class="btn">Continuer</button></form>
+        <p class="sm muted" style="text-align:center;margin-top:12px">Tu as déjà un compte ? <a href="#/login" style="color:var(--pri);font-weight:700">Se connecter</a></p>`);
+      return;
+    }
     go('#/address?next=pay');
+  },
+  async guestOrder(e) {
+    e.preventDefault(); const f = e.target, btn = f.querySelector('button.btn');
+    const name = f.name.value.trim(), phone = normPhone(f.phone.value);
+    if (name.length < 2) return toast('Entre ton nom.');
+    if (!phone) return toast('Numéro invalide : 10 chiffres, ex. 01 97 12 34 56.');
+    btn.disabled = true;
+    try {
+      S.pendingProfile = { name, phone, email: '', role: 'client', guest: true, created: Date.now() };
+      const cred = await FB.signInAnonymously(FB.auth);
+      await FB.setDoc(FB.doc(FB.db, 'users', cred.user.uid), S.pendingProfile);
+      S.profile = { ...S.pendingProfile, id: cred.user.uid };
+      closeSheet(); S.after = null; save(); go('#/address?next=pay');
+    } catch (x) { btn.disabled = false; authErr(x); }
   },
   pay(m) { S.payMethod = m; save(); document.querySelectorAll('.pm').forEach(b => b.classList.toggle('on', b.dataset.m === m)); const x = $('#mmphone'); if (x) x.style.display = m === 'cash' ? 'none' : ''; },
   sendWa(id) { const o = order(id); if (o) openExt(waHref(ORDER_WA, orderText(o))); },
@@ -1064,6 +1091,7 @@ V.account = () => {
     nav: 'account',
     h: `<div class="scr"><div class="top"><h1>Mon profil</h1></div><div class="pad">
     <div class="card row"><div class="av">${esc(u.name[0])}</div><div class="sp"><b style="font-size:18px">${esc(u.name)}</b><div class="sm muted">${esc(u.phone)}</div>${u.email ? `<div class="sm muted">${esc(u.email)}</div>` : ''}</div></div>
+    ${u.guest ? `<div class="demo-note" style="margin-top:12px">Tu commandes <b>sans compte</b>. Tes commandes restent sur ce téléphone. <a href="#/register" style="font-weight:700">Créer un compte</a> pour les retrouver partout.</div>` : ''}
     ${space ? `<div class="gap"></div><div class="lm"><a href="${space[0]}" style="color:var(--pri);font-weight:700">${ic(space[1], 20)}<span class="sp">${space[2]}<div class="sm muted" style="font-weight:400">${esc(space[3])}</div></span>${ic('chev', 18)}</a></div>` : ''}
     <div class="gap"></div>
     <div class="lm">
@@ -1366,8 +1394,9 @@ function startFirebase() {
     if (!user) { S.profile = null; listenOrders(); listenUsers(); authReady = true; ready(); if (S.ready) softRender(); return; }
     subs.profile = FB.onSnapshot(FB.doc(FB.db, 'users', user.uid), async d => {
       if (!d.exists()) {
+        if (!S.pendingProfile && user.isAnonymous) { S.profile = null; authReady = true; ready(); return; }
         // Compte créé mais fiche absente (coupure réseau) : on la recrée
-        const p = S.pendingProfile || { name: 'Client', phone: normPhone(user.email.split('@')[0]) || '', email: '', role: 'client', created: Date.now() };
+        const p = S.pendingProfile || { name: 'Client', phone: normPhone((user.email || '').split('@')[0]) || '', email: '', role: 'client', created: Date.now() };
         try { await FB.setDoc(FB.doc(FB.db, 'users', user.uid), p); } catch (e) { console.warn(e); }
         return;
       }
