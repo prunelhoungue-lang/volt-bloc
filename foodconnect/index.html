@@ -213,5 +213,10 @@ svg{flex:none}
 <div id="toast" class="toast"></div>
 <script src="leaflet.js"></script>
 <script src="app.js"></script>
+<script type="module">
+import * as sdk from './firebase.js';
+window.FBSDK = sdk;
+window.dispatchEvent(new Event('fb-ready'));
+</script>
 </body>
 </html>

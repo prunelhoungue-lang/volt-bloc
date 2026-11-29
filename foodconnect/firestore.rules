@@ -1,0 +1,60 @@
+rules_version = '2';
+// Règles de sécurité Firestore pour FoodConnect.
+// À coller dans la console Firebase : Firestore Database > Règles (Rules) > Publier (Publish).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    // Le compte créé avec le numéro 01 62 24 99 23 est l'administrateur.
+    function isAdmin() { return signedIn() && request.auth.token.email == '2290162249923@foodconnect.app'; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function isResto(rid) { return hasProfile() && profile().role == 'resto' && profile().rid == rid; }
+    function isDriver() { return hasProfile() && profile().role == 'driver'; }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // Comptes : chacun voit et modifie sa fiche, sans pouvoir changer son rôle.
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'client';
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid && onlyChanges(['name', 'email']));
+      allow delete: if isAdmin();
+    }
+
+    // Restaurants : visibles par tous. Le gérant modifie le sien, les clients ajoutent seulement une note.
+    match /restos/{rid} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isResto(rid) && onlyChanges(['menu', 'open', 'from', 'to']))
+        || (signedIn() && onlyChanges(['reviews', 'rating', 'nrev'])
+            && request.resource.data.nrev == resource.data.nrev + 1
+            && request.resource.data.reviews.size() == resource.data.reviews.size() + 1);
+    }
+
+    // Commandes : le client, le restaurant concerné, le livreur et l'admin.
+    match /orders/{oid} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.cid == request.auth.uid)
+        || isResto(resource.data.rid)
+        || (isDriver() && (resource.data.driver == null || resource.data.driver == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.cid == request.auth.uid
+        && request.resource.data.status == 'nouvelle' && request.resource.data.driver == null;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.cid == request.auth.uid && resource.data.status == 'nouvelle'
+            && request.resource.data.status == 'refusee' && onlyChanges(['status', 'cancelled', 't']))
+        || (signedIn() && resource.data.cid == request.auth.uid && onlyChanges(['rated']))
+        || (isResto(resource.data.rid) && onlyChanges(['status', 't', 'eta']))
+        || (isDriver() && resource.data.driver == null && request.resource.data.driver == request.auth.uid
+            && onlyChanges(['driver', 'dname', 'dphone', 't']))
+        || (isDriver() && resource.data.driver == request.auth.uid && onlyChanges(['status', 't', 'live']));
+      allow delete: if isAdmin();
+    }
+
+    // Compteur des numéros de commande (#1025, #1026…)
+    match /meta/counter {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.resource.data.seq is int;
+    }
+  }
+}

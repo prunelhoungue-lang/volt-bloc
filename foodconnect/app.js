@@ -1,6 +1,6 @@
 /* FoodConnect — application de commande de repas (Cotonou, Bénin).
- * Version démo : toutes les données sont gardées sur le téléphone (localStorage).
- * La couche « DB » ci-dessous sera remplacée par Firebase dans l'étape suivante. */
+ * Données partagées en temps réel avec Firebase (comptes + base Firestore).
+ * Le téléphone garde seulement le panier, l'adresse et les préférences. */
 'use strict';
 
 /* ---------- Outils ---------- */
@@ -12,13 +12,25 @@ const hhmm = t => t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit',
 const dday = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 const uid = p => p + Math.random().toString(36).slice(2, 9);
 const COMMISSION = 0.07;            // part de la plateforme sur chaque commande
-const DEMO_TRIP_MS = 3 * 60 * 1000; // durée simulée d'une livraison
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyArcfHeVUyzTvYJ-ts7h_mucyH_0heBHzA',
+  authDomain: 'foodconnect-a269d.firebaseapp.com',
+  projectId: 'foodconnect-a269d',
+  storageBucket: 'foodconnect-a269d.firebasestorage.app',
+  messagingSenderId: '908732499418',
+  appId: '1:908732499418:web:438b8cd605449bea19ace3',
+};
+/* Le compte créé avec ce numéro devient administrateur (même règle dans firestore.rules). */
+const ADMIN_PHONE = '0162249923';
+// Firebase Auth utilise un e-mail : on fabrique « 2290197123456@foodconnect.app » à partir du numéro.
+const phoneMail = ph => '229' + ph.replace(/\D/g, '').slice(-10) + '@foodconnect.app';
+const ADMIN_MAIL = phoneMail(ADMIN_PHONE);
 const CENTER = { lat: 6.3654, lng: 2.4183, label: 'Cotonou' };
 /* Numéro WhatsApp qui reçoit TOUTES les commandes (format international, sans +).
  * Exemple : '2290197123456'. Laisse vide pour que le client choisisse le contact lui-même. */
 const ORDER_WA = '2290162249923';
 const SUPPORT_WA = ORDER_WA;
-const WA_MODE = true; // true = les commandes partent par WhatsApp (avant Firebase)
+const WA_MODE = false; // les commandes passent par Firebase ; WhatsApp sert seulement à prévenir
 /* Clé PUBLIQUE FedaPay (pk_sandbox_… pour tester, pk_live_… pour le vrai argent).
  * Vide = pas de paiement en ligne : le client paie après confirmation ou en espèces. */
 const FEDAPAY_PUBLIC_KEY = '';
@@ -74,12 +86,6 @@ async function fedapayPay(amount, u, description) {
       onComplete(r) { const t = r && r.transaction; res(r && r.reason === window.FedaPay.CHECKOUT_COMPLETED && t && t.status === 'approved' ? t : null); },
     }).open();
   });
-}
-async function hash(s) {
-  try {
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fc:' + s));
-    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-  } catch (e) { return 'p:' + btoa(unescape(encodeURIComponent(s))); }
 }
 
 /* ---------- Icônes ---------- */
@@ -229,31 +235,19 @@ const SEED_RESTOS = [
     reviews: [],
   },
 ];
-const SEED_USERS = [
-  { id: 'u_kofi', name: 'Koffi Mensah', phone: '+229 01 97 12 34 56', email: '', role: 'client' },
-  { id: 'u_r1', name: 'Gérant Délice Africain', phone: '+229 01 97 00 11 22', email: '', role: 'resto', rid: 'r1' },
-  { id: 'u_issa', name: 'Issa ADAM', phone: '+229 01 96 45 78 90', email: '', role: 'driver' },
-  { id: 'u_admin', name: 'Administrateur', phone: '+229 01 90 00 00 00', email: '', role: 'admin' },
-];
 
-/* ---------- Stockage (DB démo) ---------- */
-const KEY = 'foodconnect_v1';
-function fresh() {
-  return {
-    v: 1, seq: 1025, users: JSON.parse(JSON.stringify(SEED_USERS)), restos: JSON.parse(JSON.stringify(SEED_RESTOS)),
-    orders: [], session: null, cart: null, address: null, addresses: [], fav: [], driverOnline: true,
-  };
-}
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 1) S = fresh();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-window.addEventListener('storage', e => { if (e.key === KEY) { try { S = JSON.parse(e.newValue) || S; } catch (x) { } render(); } });
+/* ---------- Stockage ---------- */
+// Sur le téléphone : seulement les préférences et le panier. Le reste vient de Firebase.
+const KEY = 'foodconnect_v2';
+const LOCAL = ['cart', 'address', 'addresses', 'fav', 'cat', 'filter', 'cmp', 'budget', 'payMethod', 'after', 'groupNext', 'adminRid', 'guest', 'driverOnline'];
+let S = { restos: [], orders: [], users: [], profile: null, authUser: null, ready: false, addresses: [], fav: [], driverOnline: true };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { }
+function save() { try { const o = {}; LOCAL.forEach(k => { o[k] = S[k]; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { } }
 
-const me = () => S.session && S.users.find(u => u.id === S.session.uid) || null;
+const me = () => S.profile ? { ...S.profile, role: S.authUser && S.authUser.email === ADMIN_MAIL ? 'admin' : S.profile.role } : null;
+const myRid = () => { const u = me(); return u && (u.role === 'admin' ? S.adminRid : u.rid); };
 const resto = id => S.restos.find(r => r.id === id);
 const order = id => S.orders.find(o => String(o.id) === String(id));
-const userOf = id => S.users.find(u => u.id === id);
 const here = () => S.address || CENTER;
 function isOpen(r) {
   if (!r.open) return false;
@@ -302,28 +296,54 @@ const STATUS = {
 };
 const badge = s => `<span class="badge ${STATUS[s][1]}">${STATUS[s][0]}</span>`;
 const obadge = o => o.wa && o.status === 'nouvelle' ? '<span class="badge b-done">Envoyée WhatsApp</span>' : badge(o.status);
-function setStatus(o, s) {
-  o.status = s; o.t = o.t || {};
-  o.t[{ acceptee: 'accepted', prete: 'ready', en_route: 'picked', livree: 'delivered', refusee: 'refused' }[s]] = Date.now();
-  if (s === 'acceptee' && !o.eta) o.eta = Date.now() + 35 * 60000;
-  save();
+// Écrit une modification de commande dans Firebase (et tout de suite à l'écran)
+async function upOrder(o, patch) {
+  Object.entries(patch).forEach(([k, v]) => { if (k.startsWith('t.')) { o.t = o.t || {}; o.t[k.slice(2)] = v; } else o[k] = v; });
+  try { await FB.updateDoc(FB.doc(FB.db, 'orders', String(o.id)), patch); return true; }
+  catch (e) { fbErr(e); return false; }
 }
+function setStatus(o, s) {
+  const patch = { status: s };
+  patch['t.' + { acceptee: 'accepted', prete: 'ready', en_route: 'picked', livree: 'delivered', refusee: 'refused' }[s]] = Date.now();
+  if (s === 'acceptee' && !o.eta) patch.eta = Date.now() + 35 * 60000;
+  return upOrder(o, patch);
+}
+// Position réelle du livreur (envoyée par son téléphone), si elle date de moins de 5 minutes
 function driverPos(o) {
-  const r = resto(o.rid), c = o.address;
-  if (o.live && Date.now() - o.live.t < 60000) return o.live;
-  if (o.status === 'en_route') {
-    const f = Math.min(1, (Date.now() - (o.t.picked || Date.now())) / DEMO_TRIP_MS);
-    return { lat: r.lat + (c.lat - r.lat) * f, lng: r.lng + (c.lng - r.lng) * f };
-  }
-  if (o.status === 'livree') return c;
-  return { lat: r.lat + 0.004, lng: r.lng - 0.003 };
+  if (o.live && Date.now() - o.live.t < 5 * 60000) return o.live;
+  return null;
 }
 function etaTxt(o) {
-  if (o.status === 'en_route') {
-    const left = Math.max(1, Math.round((DEMO_TRIP_MS - (Date.now() - o.t.picked)) / 60000));
-    return `${kmTxt(km(driverPos(o), o.address))} • ${left} min`;
-  }
+  const p = driverPos(o);
+  if (o.status === 'en_route' && p) { const d = km(p, o.address); return `${kmTxt(d)} • ~${Math.max(1, Math.round(d * 4))} min`; }
+  if (o.status === 'en_route') return 'Position du livreur en attente…';
   return o.eta ? 'vers ' + hhmm(o.eta) : '';
+}
+async function upResto(r, patch) {
+  Object.assign(r, patch);
+  try { await FB.updateDoc(FB.doc(FB.db, 'restos', r.id), patch); return true; } catch (e) { fbErr(e); return false; }
+}
+function authErr(e) {
+  const c = (e && e.code) || '';
+  const msg = {
+    'auth/email-already-in-use': 'Ce numéro a déjà un compte. Connecte-toi.',
+    'auth/invalid-credential': 'Numéro ou mot de passe incorrect.',
+    'auth/wrong-password': 'Numéro ou mot de passe incorrect.',
+    'auth/user-not-found': 'Aucun compte avec ce numéro. Crée un compte.',
+    'auth/too-many-requests': 'Trop d\'essais. Attends quelques minutes.',
+    'auth/network-request-failed': 'Pas de connexion internet.',
+    'auth/operation-not-allowed': 'Connexion désactivée : active « E-mail/Mot de passe » dans Firebase.',
+    'auth/configuration-not-found': 'Connexion désactivée : active « E-mail/Mot de passe » dans Firebase.',
+    'auth/weak-password': 'Mot de passe trop faible (6 caractères minimum).',
+  }[c];
+  if (msg) toast(msg); else fbErr(e);
+}
+function fbErr(e) {
+  const c = (e && e.code) || '';
+  console.error(e);
+  if (/unavailable|network/.test(c)) toast('Pas de connexion internet. Réessaie.');
+  else if (/permission/.test(c)) toast('Action non autorisée pour ce compte.');
+  else toast('Erreur : ' + (c || (e && e.message) || 'inconnue'));
 }
 
 /* ---------- Routeur ---------- */
@@ -339,7 +359,7 @@ function spaceHome(u = me()) {
   return { resto: '#/rd/dash', driver: '#/dv', admin: '#/ad/home' }[u.role] || '#/home';
 }
 function bottomNav(cur) {
-  const n = S.orders.filter(o => me() && o.cid === me().id && !o.wa && !['livree', 'refusee'].includes(o.status)).length;
+  const n = S.orders.filter(o => me() && o.cid === me().id && !['livree', 'refusee'].includes(o.status)).length;
   const it = (k, h, icn, label) => `<a href="${h}" class="${cur === k ? 'on' : ''}">${ic(icn, 22)}${label}${k === 'orders' && n ? `<span class="dot">${n}</span>` : ''}</a>`;
   return `<nav class="nav"><div>${it('home', '#/home', 'home', 'Accueil')}${it('explore', '#/explore', 'search', 'Explorer')}${it('orders', '#/orders', 'receipt', 'Commandes')}${it('account', '#/account', 'user', 'Compte')}</div></nav>`;
 }
@@ -347,7 +367,8 @@ function bottomNav(cur) {
 function render() {
   maps.forEach(m => m.remove()); maps = []; timers.forEach(clearInterval); timers = []; closeSheet();
   const { parts, q } = parse(); const [r, id] = parts;
-  if (!r) { if (S.session) return go(spaceHome()); }
+  if (!S.ready) { $('#app').innerHTML = `<div class="splash" style="justify-content:center"><div class="logo">${hat(70)}${wordmark()}</div><div class="spin" style="margin-top:30px;border-color:#5a2c10;border-top-color:var(--pri)"></div></div>`; return; }
+  if (!r) { if (me()) return go(spaceHome()); if (S.guest) return go('#/home'); }
   const view = (V[r] || V.splash)(id, q);
   if (!view) return;
   const app = $('#app');
@@ -361,45 +382,41 @@ window.addEventListener('hashchange', render);
 
 /* ---------- Actions globales ---------- */
 const A = window.A = {
-  guest() { S.session = null; S.guest = true; save(); go('#/home'); },
-  social(n) { toast(`Connexion avec ${n} : disponible quand Firebase sera branché.`); },
+  guest() { S.guest = true; save(); go('#/home'); },
+  social(n) { toast(`Connexion avec ${n} : bientôt disponible. Utilise ton numéro pour l'instant.`); },
   togglePass(b) { const i = b.parentNode.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; },
   async register(e) {
-    e.preventDefault(); const f = e.target;
+    e.preventDefault(); const f = e.target, btn = f.querySelector('button.btn');
     const name = f.name.value.trim(), phone = normPhone(f.phone.value), email = f.email.value.trim(), pass = f.pass.value;
     if (name.length < 2) return toast('Entre ton nom complet.');
     if (!phone) return toast('Numéro invalide : 10 chiffres, ex. 01 97 12 34 56.');
     if (pass.length < 6) return toast('Le mot de passe doit avoir au moins 6 caractères.');
-    if (S.users.some(u => u.phone === phone && u.pass)) return toast('Ce numéro a déjà un compte. Connecte-toi.');
-    const u = { id: uid('u_'), name, phone, email, role: 'client', pass: await hash(pass), created: Date.now() };
-    S.users.push(u); S.session = { uid: u.id, base: u.id }; S.guest = false; save();
-    toast('Bienvenue ' + name.split(' ')[0] + ' !');
-    const nxt = S.after; S.after = null; save(); go(nxt || '#/home');
+    btn.disabled = true;
+    try {
+      S.pendingProfile = { name, phone, email, role: 'client', created: Date.now() };
+      const cred = await FB.createUserWithEmailAndPassword(FB.auth, phoneMail(phone), pass);
+      await FB.setDoc(FB.doc(FB.db, 'users', cred.user.uid), S.pendingProfile);
+      S.guest = false; save(); toast('Bienvenue ' + name.split(' ')[0] + ' !');
+      const nxt = S.after; S.after = null; save(); go(nxt || '#/home');
+    } catch (x) { btn.disabled = false; authErr(x); }
   },
   async login(e) {
-    e.preventDefault(); const f = e.target;
-    const phone = normPhone(f.phone.value), h = await hash(f.pass.value);
-    const u = phone && S.users.find(x => x.phone === phone && x.pass === h);
-    if (!u) return toast('Numéro ou mot de passe incorrect.');
-    S.session = { uid: u.id, base: u.id }; S.guest = false; save();
-    const nxt = S.after; S.after = null; save(); go(nxt || spaceHome(u));
+    e.preventDefault(); const f = e.target, btn = f.querySelector('button.btn');
+    const phone = normPhone(f.phone.value);
+    if (!phone) return toast('Numéro invalide : 10 chiffres, ex. 01 97 12 34 56.');
+    btn.disabled = true;
+    try {
+      await FB.signInWithEmailAndPassword(FB.auth, phoneMail(phone), f.pass.value);
+      S.guest = false; const nxt = S.after; S.after = null; save();
+      setTimeout(() => go(nxt || spaceHome()), 400);
+    } catch (x) { btn.disabled = false; authErr(x); }
   },
   async logout() {
     if (!await ask('Se déconnecter ?', 'Tu pourras te reconnecter avec ton numéro et ton mot de passe.', 'Se déconnecter', true)) return;
-    S.session = null; S.guest = false; S.cart = null; save(); go('#/splash');
+    S.guest = false; S.cart = null; save(); await FB.signOut(FB.auth); go('#/splash');
   },
-  space(role, rid) {
-    if (role === 'resto' && !rid) {
-      const last = S.orders.find(o => !['livree', 'refusee'].includes(o.status));
-      return sheet(`<h3>Quel restaurant gérer ?</h3><p class="muted sm">Démo : choisis le restaurant dont tu veux voir les commandes.</p>
-        <div class="lm" style="max-height:55vh;overflow:auto">${visibleRestos().map(r => `<button onclick="A.space('resto','${r.id}')"><span style="font-size:24px">${r.emoji}</span><span class="sp">${esc(r.name)}${last && last.rid === r.id ? '<div class="sm" style="color:var(--pri)">Ta dernière commande est ici</div>' : ''}</span>${ic('chev', 18)}</button>`).join('')}</div>`);
-    }
-    if (rid) { const g = userOf('u_r1'); g.rid = rid; g.name = 'Gérant ' + resto(rid).name; }
-    const target = { resto: 'u_r1', driver: 'u_issa', admin: 'u_admin' }[role];
-    if (!S.session) S.session = { uid: null, base: null };
-    if (role === 'client') { S.session.uid = S.session.base; if (!S.session.base) S.session = null; }
-    else S.session.uid = target;
-    save(); go(role === 'client' ? '#/account' : spaceHome(userOf(target)));
+  forgot() {
+    openExt(waHref(SUPPORT_WA, 'Bonjour FoodConnect, j\'ai oublié mon mot de passe. Mon numéro : '));
   },
   cat(c) { S.cat = c; save(); render(); },
   fav(rid) { S.fav = S.fav.includes(rid) ? S.fav.filter(x => x !== rid) : [...S.fav, rid]; save(); render(); },
@@ -451,67 +468,66 @@ const A = window.A = {
   sendWa(id) { const o = order(id); if (o) openExt(waHref(ORDER_WA, orderText(o))); },
   async confirmPay() {
     const u = me(), c = S.cart; if (!u || !c) return go('#/home');
+    const btn = $('.fixb .btn'); if (btn) btn.disabled = true;
     const m = S.payMethod || 'mtn';
-    let num = null;
-    if (m !== 'cash' && !WA_MODE) { num = normPhone($('#mmnum').value); if (!num) return toast('Numéro Mobile Money invalide.'); }
     const r = resto(c.rid), items = cartItems();
     const sub = items.reduce((s, i) => s + i.price * i.qty, 0), fee = deliveryFee(km(r, here()));
     const names = { mtn: 'MTN Mobile Money', moov: 'Moov Money', celtiis: 'Celtiis Cash', cash: 'Espèces à la livraison' };
-    let label = WA_MODE && m !== 'cash' ? names[m] + ' (après confirmation)' : names[m], paidOnline = false;
-    if (WA_MODE && FEDAPAY_PUBLIC_KEY && m !== 'cash') {
+    let label = m !== 'cash' ? names[m] + ' (après confirmation)' : names[m], paidOnline = false;
+    if (FEDAPAY_PUBLIC_KEY && m !== 'cash') {
       let t = null;
       try { t = await fedapayPay(sub + fee, u, `FoodConnect — ${r.name}`); }
-      catch (x) { return toast('Paiement indisponible. Vérifie ta connexion internet.'); }
-      if (!t) return toast('Paiement non effectué. Tu peux réessayer ou choisir « Espèces ».');
+      catch (x) { if (btn) btn.disabled = false; return toast('Paiement indisponible. Vérifie ta connexion internet.'); }
+      if (!t) { if (btn) btn.disabled = false; return toast('Paiement non effectué. Tu peux réessayer ou choisir « Espèces ».'); }
       label = `${names[m]} — PAYÉ en ligne (transaction ${t.id})`; paidOnline = true;
     }
-    if (m !== 'cash' && !WA_MODE) {
-      sheet(`<div style="text-align:center"><div class="spin"></div><h3>Confirme sur ton téléphone</h3>
-        <p class="muted">Une demande de paiement de <b>${F(sub + fee)}</b> est envoyée au ${esc(num)} (${label}).<br>Valide avec ton code secret.</p>
-        <p class="sm muted">Démo : le paiement est simulé, aucun argent n'est débité.</p></div>`);
-      await new Promise(res => setTimeout(res, 2600));
-    }
     const o = {
-      id: S.seq++, cid: u.id, cname: u.name, cphone: u.phone, rid: r.id, rname: r.name,
-      items: items.map(i => ({ name: i.name, price: i.price, qty: i.qty, emoji: i.emoji, who: i.who })),
+      cid: u.id, cname: u.name, cphone: u.phone, rid: r.id, rname: r.name,
+      items: items.map(i => ({ name: i.name, price: i.price, qty: i.qty, emoji: i.emoji, who: i.who || null })),
       group: !!c.group, split: c.group ? groupSplit(items, fee) : null,
       sub, fee, total: sub + fee, commission: Math.round(sub * COMMISSION),
-      address: { ...here() }, pay: { method: m, label, phone: num, paid: paidOnline || (m !== 'cash' && !WA_MODE) },
-      status: 'nouvelle', t: { created: Date.now() }, driver: null, wa: WA_MODE,
+      address: { ...here() }, pay: { method: m, label, paid: paidOnline },
+      status: 'nouvelle', t: { created: Date.now() }, driver: null,
     };
-    S.orders.unshift(o); S.cart = null; save(); closeSheet();
-    if (WA_MODE) { go('#/track/' + o.id); setTimeout(() => A.sendWa(o.id), 300); return; }
-    toast(m === 'cash' ? 'Commande envoyée au restaurant !' : 'Paiement reçu, commande envoyée !');
+    sheet(`<div style="text-align:center"><div class="spin"></div><h3>Envoi de la commande…</h3></div>`);
+    try {
+      // Numéro de commande qui se suit (#1025, #1026…) grâce à un compteur partagé
+      o.id = await FB.runTransaction(FB.db, async tx => {
+        const ref = FB.doc(FB.db, 'meta', 'counter'), d = await tx.get(ref);
+        const n = (d.exists() ? d.data().seq : 1024) + 1;
+        tx.set(ref, { seq: n }); tx.set(FB.doc(FB.db, 'orders', String(n)), { ...o, id: n });
+        return n;
+      });
+    } catch (x) { closeSheet(); if (btn) btn.disabled = false; return fbErr(x); }
+    if (!order(o.id)) S.orders.unshift(o);
+    S.cart = null; save(); closeSheet();
+    toast('Commande envoyée au restaurant !');
     go('#/track/' + o.id);
+    if (ORDER_WA) setTimeout(() => A.sendWa(o.id), 500);
   },
-  demoNext(id) {
-    const o = order(id); if (!o) return;
-    const nx = { nouvelle: 'acceptee', acceptee: 'prete', prete: 'en_route', en_route: 'livree' }[o.status];
-    if (!nx) return;
-    if (nx === 'en_route' && !o.driver) o.driver = 'u_issa';
-    if (nx === 'prete' && !o.driver) o.driver = 'u_issa';
-    setStatus(o, nx); render();
-  },
-  rate(id, n) {
-    const o = order(id), r = resto(o.rid); if (o.rated) return;
-    o.rated = n; r.reviews.unshift({ name: o.cname.split(' ')[0] + ' ' + (o.cname.split(' ')[1] || '').slice(0, 1) + '.', stars: n, text: '' });
-    r.rating = Math.round(((r.rating * r.nrev) + n) / (r.nrev + 1) * 10) / 10; r.nrev++;
-    save(); toast('Merci pour ta note !'); render();
+  async rate(id, n) {
+    const o = order(id), r = resto(o.rid); if (o.rated || !r) return;
+    const reviews = [{ name: o.cname.split(' ')[0] + ' ' + (o.cname.split(' ')[1] || '').slice(0, 1) + '.', stars: n, text: '' }, ...(r.reviews || [])];
+    const rating = Math.round((((r.rating || 0) * (r.nrev || 0)) + n) / ((r.nrev || 0) + 1) * 10) / 10;
+    try {
+      await FB.updateDoc(FB.doc(FB.db, 'restos', r.id), { reviews, rating, nrev: (r.nrev || 0) + 1 });
+      await upOrder(o, { rated: n }); toast('Merci pour ta note !'); render();
+    } catch (x) { fbErr(x); }
   },
   async cancel(id) {
     const o = order(id);
     if (o.status !== 'nouvelle') return toast('Le restaurant a déjà accepté la commande.');
     if (!await ask('Annuler la commande ?', o.pay.paid ? 'Tu seras remboursé sur ton compte Mobile Money.' : 'Le restaurant sera prévenu.', 'Annuler la commande', true)) return;
-    setStatus(o, 'refusee'); o.cancelled = true; save(); render();
+    if (await upOrder(o, { status: 'refusee', cancelled: true, 't.refused': Date.now() })) render();
   },
   // restaurant
-  rAccept(id) { setStatus(order(id), 'acceptee'); toast('Commande acceptée.'); render(); },
-  async rRefuse(id) { if (await ask('Refuser la commande ?', 'Le client sera prévenu et remboursé.', 'Refuser', true)) { setStatus(order(id), 'refusee'); render(); } },
-  rReady(id) { setStatus(order(id), 'prete'); toast('Les livreurs sont prévenus.'); render(); },
-  rOpen() { const r = resto(me().rid); r.open = !r.open; save(); render(); },
-  rDish(did) { const r = resto(me().rid), x = r.menu.find(m => m.id === did); x.off = !x.off; save(); const y = scrollY; render(); scrollTo(0, y); },
+  async rAccept(id) { if (await setStatus(order(id), 'acceptee')) { toast('Commande acceptée.'); render(); } },
+  async rRefuse(id) { if (await ask('Refuser la commande ?', 'Le client sera prévenu.', 'Refuser', true) && await setStatus(order(id), 'refusee')) render(); },
+  async rReady(id) { if (await setStatus(order(id), 'prete')) { toast('Les livreurs sont prévenus.'); render(); } },
+  async rOpen() { const r = resto(myRid()); await upResto(r, { open: !r.open }); render(); },
+  async rDish(did) { const r = resto(myRid()), menu = r.menu.map(m => m.id === did ? { ...m, off: !m.off } : m); await upResto(r, { menu }); const y = scrollY; render(); scrollTo(0, y); },
   rEdit(did) {
-    const r = resto(me().rid), x = did ? r.menu.find(m => m.id === did) : { name: '', price: '', emoji: '🍛', section: 'Plats', desc: '' };
+    const r = resto(myRid()), x = did ? r.menu.find(m => m.id === did) : { name: '', price: '', emoji: '🍛', section: 'Plats', desc: '' };
     sheet(`<h3>${did ? 'Modifier le plat' : 'Ajouter un plat'}</h3><div class="gap"></div>
       <form onsubmit="A.rSave(event,'${did || ''}')">
       <div class="lbl">Nom du plat</div><div class="field"><input name="name" required value="${esc(x.name)}" placeholder="Ex : Riz au poulet"></div>
@@ -523,36 +539,112 @@ const A = window.A = {
       <button class="btn">Enregistrer</button></form>`);
   },
   async rSave(e, did) {
-    e.preventDefault(); const f = e.target, r = resto(me().rid);
+    e.preventDefault(); const f = e.target, r = resto(myRid());
     let photo = null;
     if (f.photo.files[0]) { try { photo = await shrink(f.photo.files[0]); } catch (x) { return toast('Photo illisible, essaie une autre.'); } }
     const price = parseInt(String(f.price.value).replace(/\D/g, ''), 10);
     if (!price) return toast('Prix invalide.');
     const v = { name: f.name.value.trim(), price, emoji: f.emoji.value, section: f.section.value.trim() || 'Plats', desc: f.desc.value.trim() };
     if (photo) v.photo = photo;
-    if (did) Object.assign(r.menu.find(m => m.id === did), v); else r.menu.push({ id: uid('m'), off: false, popular: false, ...v });
-    save(); if (photo && !localStorage.getItem(KEY)) toast('Mémoire pleine : photo trop lourde.'); else toast('Menu mis à jour.'); closeSheet(); render();
+    const menu = did ? r.menu.map(m => m.id === did ? { ...m, ...v } : m) : [...r.menu, { id: uid('m'), off: false, popular: false, ...v }];
+    if (JSON.stringify(menu).length > 900000) return toast('Menu trop lourd : retire quelques photos.');
+    if (await upResto(r, { menu })) { toast('Menu mis à jour.'); closeSheet(); render(); }
+  },
+  async rDel(did) {
+    const r = resto(myRid());
+    if (!await ask('Supprimer ce plat ?', 'Il disparaîtra du menu pour tous les clients.', 'Supprimer', true)) return;
+    if (await upResto(r, { menu: r.menu.filter(m => m.id !== did) })) render();
   },
   // livreur
   dOnline() { S.driverOnline = !S.driverOnline; save(); render(); },
-  dTake(id) {
-    const o = order(id);
-    if (o.driver) return toast('Un autre livreur a déjà pris cette course.');
-    o.driver = me().id; o.t.assigned = Date.now(); save(); go('#/dc/' + id);
+  async dTake(id) {
+    const u = me();
+    try {
+      await FB.runTransaction(FB.db, async tx => {
+        const ref = FB.doc(FB.db, 'orders', String(id)), d = await tx.get(ref);
+        if (!d.exists() || d.data().driver) throw { code: 'taken' };
+        tx.update(ref, { driver: u.id, dname: u.name, dphone: u.phone, 't.assigned': Date.now() });
+      });
+      go('#/dc/' + id);
+    } catch (x) { if (x.code === 'taken') toast('Un autre livreur a déjà pris cette course.'); else fbErr(x); }
   },
-  dPicked(id) { const o = order(id); if (o.status !== 'prete') return toast('Le restaurant prépare encore la commande.'); setStatus(o, 'en_route'); render(); },
+  async dPicked(id) { const o = order(id); if (o.status !== 'prete') return toast('Le restaurant prépare encore la commande.'); if (await setStatus(o, 'en_route')) render(); },
   async dDone(id) {
     const o = order(id);
-    if (!await ask('Commande livrée ?', o.pay.paid ? 'Confirme que le client a reçu sa commande.' : `Encaisse ${F(o.total)} en espèces avant de confirmer.`, 'Oui, livrée')) return;
-    setStatus(o, 'livree'); toast('Bravo, livraison terminée !'); go('#/dv');
+    if (!await ask('Commande livrée ?', o.pay.paid ? 'Confirme que le client a reçu sa commande.' : `Encaisse ${F(o.total)} avant de confirmer.`, 'Oui, livrée')) return;
+    if (await setStatus(o, 'livree')) { toast('Bravo, livraison terminée !'); go('#/dv'); }
   },
   navTo(lat, lng) { openExt(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`); },
   // admin
-  aResto(rid) { const r = resto(rid); r.suspended = !r.suspended; save(); render(); },
-  async reset() {
-    if (!await ask('Réinitialiser la démo ?', 'Toutes les commandes et comptes créés sur ce téléphone seront effacés.', 'Réinitialiser', true)) return;
-    S = fresh(); save(); go('#/splash');
+  async aResto(rid) { const r = resto(rid); await upResto(r, { suspended: !r.suspended }); render(); },
+  manage(rid) { S.adminRid = rid; save(); go('#/rd/dash'); },
+  async aDelResto(rid) {
+    const r = resto(rid);
+    if (!await ask('Supprimer ' + r.name + ' ?', 'Le restaurant et son menu seront effacés pour tout le monde.', 'Supprimer', true)) return;
+    try { await FB.deleteDoc(FB.doc(FB.db, 'restos', rid)); toast('Restaurant supprimé.'); } catch (x) { fbErr(x); }
   },
+  async aSeed() {
+    if (!await ask('Ajouter les exemples ?', 'Les 7 restaurants d\'exemple (faux numéros) seront ajoutés pour tester. Tu pourras les supprimer.', 'Ajouter')) return;
+    try {
+      const b = FB.writeBatch(FB.db);
+      SEED_RESTOS.forEach(r => b.set(FB.doc(FB.db, 'restos', r.id), { ...r, example: true }));
+      await b.commit(); toast('Exemples ajoutés.');
+    } catch (x) { fbErr(x); }
+  },
+  aRestoForm(rid) {
+    const r = rid ? resto(rid) : { name: '', emoji: '🍛', tags: [], cats: [], phone: '', address: '', from: '08:00', to: '22:00', lat: here().lat, lng: here().lng };
+    window.__pos = { lat: r.lat, lng: r.lng };
+    sheet(`<h3>${rid ? 'Modifier le restaurant' : 'Ajouter un restaurant'}</h3><div style="max-height:70vh;overflow:auto;padding-top:8px">
+      <form onsubmit="A.aRestoSave(event,'${rid || ''}')">
+      <div class="lbl">Nom</div><div class="field"><input name="name" required value="${esc(r.name)}" placeholder="Ex : Chez Maman Rose"></div>
+      <div class="row"><div class="sp"><div class="lbl">WhatsApp / téléphone</div><div class="field"><input name="phone" type="tel" required value="${esc(r.phone)}" placeholder="01 97 12 34 56"></div></div>
+      <div style="width:90px"><div class="lbl">Icône</div><div class="field"><select name="emoji">${['🍛', '🍲', '🍗', '🥘', '🍚', '🐟', '🍕', '🍔', '🌯', '🍟', '🥗', '🍝', '🍢', '🧃'].map(e => `<option ${e === r.emoji ? 'selected' : ''}>${e}</option>`).join('')}</select></div></div></div>
+      <div class="lbl">Adresse (comment le trouver)</div><div class="field"><input name="address" required value="${esc(r.address)}" placeholder="Ex : Calavi, face à l'université"></div>
+      <div class="row"><div class="sp"><div class="lbl">Ouvre à</div><div class="field"><input name="from" type="time" value="${r.from}"></div></div><div class="sp"><div class="lbl">Ferme à</div><div class="field"><input name="to" type="time" value="${r.to}"></div></div></div>
+      <div class="lbl">Mots-clés (séparés par des virgules)</div><div class="field"><input name="tags" value="${esc((r.tags || []).join(', '))}" placeholder="Béninois, Poulet"></div>
+      <div class="lbl">Catégories</div><div class="chips" style="flex-wrap:wrap;margin-bottom:12px">${CATS.slice(1).map(([k, l, e]) => `<label class="chip"><input type="checkbox" name="cats" value="${k}" ${(r.cats || []).includes(k) ? 'checked' : ''}> ${e} ${l}</label>`).join('')}</div>
+      <div class="lbl">Position sur la carte</div>
+      <div class="card row" style="box-shadow:none;background:#f0ebe6;margin-bottom:12px">${ic('pin', 22)}<span class="sp sm" id="posTxt">${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}</span><button type="button" class="chip on" onclick="A.aGps()">${ic('gps', 16)} Ma position</button></div>
+      <p class="sm muted" style="margin-top:-6px">Mets-toi devant le restaurant et appuie sur « Ma position ».</p>
+      <button class="btn">Enregistrer</button></form></div>`);
+  },
+  aGps() {
+    if (!navigator.geolocation) return toast('GPS indisponible.');
+    toast('Recherche de ta position…');
+    navigator.geolocation.getCurrentPosition(p => { window.__pos = { lat: p.coords.latitude, lng: p.coords.longitude }; const t = $('#posTxt'); if (t) t.textContent = `${__pos.lat.toFixed(5)}, ${__pos.lng.toFixed(5)} ✓`; },
+      () => toast('Active la localisation (GPS) et autorise FoodConnect.'), { enableHighAccuracy: true, timeout: 20000 });
+  },
+  async aRestoSave(e, rid) {
+    e.preventDefault(); const f = e.target;
+    const phone = normPhone(f.phone.value); if (!phone) return toast('Numéro invalide.');
+    const cats = [...f.querySelectorAll('input[name=cats]:checked')].map(x => x.value);
+    const v = {
+      name: f.name.value.trim(), phone, emoji: f.emoji.value, address: f.address.value.trim(), from: f.from.value || '08:00', to: f.to.value || '22:00',
+      tags: f.tags.value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 4), cats, lat: __pos.lat, lng: __pos.lng,
+    };
+    try {
+      if (rid) await FB.updateDoc(FB.doc(FB.db, 'restos', rid), v);
+      else {
+        const BG = ['linear-gradient(135deg,#7c2d12,#ea580c)', 'linear-gradient(135deg,#78350f,#d97706)', 'linear-gradient(135deg,#14532d,#16a34a)', 'linear-gradient(135deg,#7f1d1d,#dc2626)', 'linear-gradient(135deg,#4c1d95,#c026d3)', 'linear-gradient(135deg,#1e3a8a,#2563eb)'];
+        const id = v.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) + '-' + Math.random().toString(36).slice(2, 6);
+        await FB.setDoc(FB.doc(FB.db, 'restos', id), { ...v, bg: BG[Math.floor(Math.random() * BG.length)], rating: 0, nrev: 0, reviews: [], menu: [], open: true, created: Date.now() });
+      }
+      closeSheet(); toast(rid ? 'Restaurant modifié.' : 'Restaurant ajouté ! Ajoute maintenant son menu.');
+    } catch (x) { fbErr(x); }
+  },
+  aRole(uid0) {
+    const x = S.users.find(u => u.id === uid0);
+    sheet(`<h3>${esc(x.name)}</h3><p class="muted sm">${esc(x.phone)} — choisis son rôle dans l'application.</p>
+      <div class="lm">
+        <button onclick="A.aSetRole('${uid0}','client')">${ic('user', 20)}<span class="sp">Client</span>${x.role === 'client' ? ic('check', 18) : ''}</button>
+        <button onclick="A.aSetRole('${uid0}','driver')">${ic('bike', 20)}<span class="sp">Livreur</span>${x.role === 'driver' ? ic('check', 18) : ''}</button>
+        ${visibleRestos().map(r => `<button onclick="A.aSetRole('${uid0}','resto','${r.id}')">${ic('store', 20)}<span class="sp">Gérant de ${esc(r.name)}</span>${x.role === 'resto' && x.rid === r.id ? ic('check', 18) : ''}</button>`).join('')}
+      </div>`);
+  },
+  async aSetRole(uid0, role, rid) {
+    try { await FB.updateDoc(FB.doc(FB.db, 'users', uid0), { role, rid: rid || null }); closeSheet(); toast('Rôle mis à jour.'); } catch (x) { fbErr(x); }
+  },
+  space(role) { go(role === 'client' ? '#/home' : spaceHome()); },
 };
 
 const ckey = (did, who) => S.cart && S.cart.group ? did + '|' + (who || S.cart.who) : did;
@@ -595,13 +687,13 @@ const cartCount = () => cartItems().reduce((s, i) => s + i.qty, 0);
 const cartSub = () => cartItems().reduce((s, i) => s + i.qty * i.price, 0);
 const visibleRestos = () => S.restos.filter(r => !r.suspended);
 
-function stars(n) { return `<span class="stars">★ ${String(n).replace('.', ',')}</span>`; }
+function stars(n, nrev) { return nrev === 0 ? '<span class="tag">Nouveau</span>' : `<span class="stars">★ ${String(n).replace('.', ',')}</span>`; }
 function restoCard(r) {
   const dist = km(r, here()), op = isOpen(r);
   return `<a class="rc ${op ? '' : 'closed'}" href="#/resto/${r.id}">
     <div class="rimg" style="background:${r.bg}">${r.emoji}</div>
     <div class="sp"><b>${esc(r.name)}</b>
-      <div class="sm">${stars(r.rating)} <span class="muted">(${r.nrev} avis)</span></div>
+      <div class="sm">${stars(r.rating, r.nrev)}${r.nrev ? ` <span class="muted">(${r.nrev} avis)</span>` : ''}</div>
       <div class="sm muted">${kmTxt(dist)} • ${op ? `<span class="ok">Ouvert</span>` : `<span class="ko">Fermé</span>`} • Livraison ${F(deliveryFee(dist))}</div>
     </div>${ic('chev', 20)}</a>`;
 }
@@ -675,7 +767,7 @@ V.home = () => {
       ${best.length ? `<div class="h2">Les meilleurs plats</div><div class="best">${best.map(({ r, m }) => `<a href="#/resto/${r.id}">${pic(m, 'width:100%;height:104px;font-size:54px;border-radius:14px')}<b>${esc(m.name)}</b><span class="sm muted">${esc(r.name)}</span><span class="p">${F(m.price)}</span></a>`).join('')}</div>` : ''}
       <div class="cats">${CATS.map(([k, l, e]) => `<button class="cat ${cat === k ? 'on' : ''}" onclick="A.cat('${k}')"><i>${e}</i>${l}</button>`).join('')}</div>
       <div class="h2">Restaurants à proximité <a href="#/explore">Voir tout</a></div>
-      ${list.map(restoCard).join('') || '<p class="muted">Aucun restaurant dans cette catégorie pour le moment.</p>'}
+      ${list.map(restoCard).join('') || (S.restos.length ? '<p class="muted">Aucun restaurant dans cette catégorie pour le moment.</p>' : '<div class="card" style="text-align:center"><div style="font-size:44px">🍽️</div><b>Les restaurants arrivent bientôt</b><p class="sm muted">Nous ajoutons les restaurants de ton quartier. Reviens très vite !</p></div>')}
       </div>${cartBar()}</div>`,
   };
 };
@@ -741,7 +833,7 @@ V.resto = (id, q) => {
       <button class="ib" style="left:16px" onclick="back('#/home')">${ic('back')}</button>
       <button class="ib" style="right:16px;color:${S.fav.includes(r.id) ? 'var(--red)' : 'inherit'}" onclick="A.fav('${r.id}')">${S.fav.includes(r.id) ? ic('heart', 22).replace('fill="none"', 'fill="currentColor"') : ic('heart', 22)}</button>${r.emoji}</div>
       <div class="sheet-top"><h1>${esc(r.name)}</h1>
-      <div class="sm" style="margin-top:6px">${stars(r.rating)} <span class="muted">(${r.nrev} avis)</span></div>
+      <div class="sm" style="margin-top:6px">${stars(r.rating, r.nrev)}${r.nrev ? ` <span class="muted">(${r.nrev} avis)</span>` : ''}</div>
       <div class="sm muted" style="margin-top:3px">${kmTxt(dist)} • ${op ? `<span class="ok">Ouvert jusqu'à ${r.to === '00:00' ? 'minuit' : r.to.replace(':', 'h')}</span>` : `<span class="ko">Fermé • ouvre à ${r.from.replace(':', 'h')}</span>`}</div>
       <div class="chips" style="margin-top:10px">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
       <div class="tabs">${[['menu', 'Menu'], ['avis', 'Avis'], ['infos', 'Infos']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="history.replaceState(null,'','#/resto/${r.id}?tab=${k}');render()">${l}</button>`).join('')}</div>
@@ -888,9 +980,9 @@ function timeline(o) {
 
 V.track = id => {
   const o = order(id); if (!o) return go('#/orders');
-  const dr = o.driver && userOf(o.driver), r = resto(o.rid);
+  const dr = o.driver ? { name: o.dname || 'Livreur', phone: o.dphone || '' } : null, r = resto(o.rid) || { name: o.rname, phone: '', lat: o.address.lat, lng: o.address.lng, emoji: '🍽️' };
   const live = ['prete', 'en_route'].includes(o.status) && dr;
-  const head = o.wa && o.status === 'nouvelle' ? 'Envoyée par WhatsApp' : o.status === 'refusee' ? (o.cancelled ? 'Commande annulée' : 'Commande refusée par le restaurant')
+  const head = o.status === 'nouvelle' ? 'En attente du restaurant' : o.status === 'refusee' ? (o.cancelled ? 'Commande annulée' : 'Commande refusée par le restaurant')
     : o.status === 'livree' ? 'Commande livrée' : o.status === 'en_route' ? 'En cours de livraison' : 'En cours de préparation';
   return {
     h: `<div class="scr"><div class="top"><button class="ib" onclick="go('#/orders')">${ic('back')}</button><h1>Commande #${o.id}<small style="color:${o.status === 'refusee' ? 'var(--red)' : 'var(--green)'}">${head}</small></h1></div>
@@ -914,7 +1006,7 @@ V.track = id => {
       <div class="sm muted" style="margin-top:8px">${esc(o.pay.label)}${o.pay.paid ? ' • payé' : ' • à payer au livreur'}<br>${ic('pin', 14)} ${esc(o.address.label)}${o.address.note ? ' — ' + esc(o.address.note) : ''}</div>
       ${o.status === 'nouvelle' && !o.wa ? `<button class="btn ghost" style="color:var(--red)" onclick="A.cancel(${o.id})">Annuler la commande</button>` : ''}
       <a class="btn ghost" href="${telHref(r.phone)}">${ic('phone', 18)} Appeler le restaurant</a></div>
-    ${!['livree', 'refusee'].includes(o.status) && !o.wa ? `<div class="demo-note" style="margin-top:12px">Démo : le restaurant et le livreur font avancer la commande depuis leur espace (Compte → Espaces). <a href="#" onclick="event.preventDefault();A.demoNext(${o.id})" style="font-weight:700">Passer à l'étape suivante</a></div>` : ''}
+    ${o.status === 'nouvelle' && ORDER_WA ? `<button class="btn ghost" onclick="A.sendWa(${o.id})">${ic('chat', 18)} Prévenir FoodConnect sur WhatsApp</button>` : ''}
     </div></div>`,
     nav: 'orders',
     after() {
@@ -922,7 +1014,7 @@ V.track = id => {
       timers.push(setInterval(() => {
         const cur = order(id); if (!cur) return;
         if (cur.status !== st || (cur.driver && !dr)) return render();
-        if (dm) dm.setLatLng([driverPos(cur).lat, driverPos(cur).lng]);
+        const dp = driverPos(cur); if (dm && dp) dm.setLatLng([dp.lat, dp.lng]);
         const e = $('#eta'); if (e) e.textContent = etaTxt(cur);
       }, 2000));
       if (!live) return;
@@ -930,7 +1022,7 @@ V.track = id => {
       L.marker([r.lat, r.lng], { icon: mk('mk-r', r.emoji) }).addTo(m);
       L.marker([o.address.lat, o.address.lng], { icon: mk('mk-c', '🏠') }).addTo(m);
       L.polyline([[r.lat, r.lng], [o.address.lat, o.address.lng]], { color: '#16a34a', weight: 4, dashArray: '8 8' }).addTo(m);
-      const p = driverPos(o); var dm = L.marker([p.lat, p.lng], { icon: mk('mk-d', '🛵'), zIndexOffset: 1000 }).addTo(m);
+      const p = driverPos(o) || r; var dm = L.marker([p.lat, p.lng], { icon: mk('mk-d', '🛵'), zIndexOffset: 1000 }).addTo(m);
       fit(m, [r, o.address]);
     },
   };
@@ -955,25 +1047,24 @@ V.orders = () => {
 };
 
 V.account = () => {
-  const u = me(), base = S.session && S.session.base && userOf(S.session.base);
-  const spaces = `<div class="h2">Espaces de démonstration</div>
-    <div class="lm">
-      <button onclick="A.space('resto')">${ic('store', 20)}<span class="sp">Espace restaurant<div class="sm muted">Recevoir et préparer les commandes</div></span>${ic('chev', 18)}</button>
-      <button onclick="A.space('driver')">${ic('bike', 20)}<span class="sp">Espace livreur<div class="sm muted">Issa ADAM : prendre et livrer les commandes</div></span>${ic('chev', 18)}</button>
-      <button onclick="A.space('admin')">${ic('grid', 20)}<span class="sp">Administration<div class="sm muted">Vue d'ensemble, chiffre d'affaires, commissions</div></span>${ic('chev', 18)}</button>
-    </div>
-    <div class="demo-note" style="margin-top:12px">Ces espaces sont là pour tester toute la chaîne sur un seul téléphone. Dans la vraie application, chaque restaurant et chaque livreur aura son propre compte.</div>`;
-  if (!u || u.role !== 'client') return {
+  const u = me();
+  if (!u) return {
     nav: 'account',
     h: `<div class="scr"><div class="top"><h1>Mon compte</h1></div><div class="pad">
       <div class="card" style="text-align:center">${hat(48)}<p>Crée un compte pour commander et suivre tes livraisons.</p><a class="btn" href="#/register">Créer un compte</a><div style="height:10px"></div><a class="btn w" href="#/login">Se connecter</a></div>
-      ${spaces}<div class="gap"></div><button class="btn ghost" onclick="A.reset()">Réinitialiser la démo</button></div></div>`,
+      <div class="gap"></div><div class="lm"><a href="${waHref(SUPPORT_WA, 'Bonjour FoodConnect, j\'ai besoin d\'aide.')}">${ic('help', 20)}<span class="sp">Aide et support<div class="sm muted">Discuter sur WhatsApp</div></span>${ic('chev', 18)}</a></div></div></div>`,
   };
   const nOrders = S.orders.filter(o => o.cid === u.id).length;
+  const space = {
+    resto: [`#/rd/dash`, 'store', 'Mon restaurant', u.rid && resto(u.rid) ? resto(u.rid).name : 'Recevoir et préparer les commandes'],
+    driver: ['#/dv', 'bike', 'Espace livreur', 'Prendre et livrer les commandes'],
+    admin: ['#/ad/home', 'grid', 'Administration', 'Restaurants, comptes, chiffres'],
+  }[u.role];
   return {
     nav: 'account',
     h: `<div class="scr"><div class="top"><h1>Mon profil</h1></div><div class="pad">
     <div class="card row"><div class="av">${esc(u.name[0])}</div><div class="sp"><b style="font-size:18px">${esc(u.name)}</b><div class="sm muted">${esc(u.phone)}</div>${u.email ? `<div class="sm muted">${esc(u.email)}</div>` : ''}</div></div>
+    ${space ? `<div class="gap"></div><div class="lm"><a href="${space[0]}" style="color:var(--pri);font-weight:700">${ic(space[1], 20)}<span class="sp">${space[2]}<div class="sm muted" style="font-weight:400">${esc(space[3])}</div></span>${ic('chev', 18)}</a></div>` : ''}
     <div class="gap"></div>
     <div class="lm">
       <a href="#/orders">${ic('receipt', 20)}<span class="sp">Mes commandes</span><span class="muted sm">${nOrders}</span>${ic('chev', 18)}</a>
@@ -982,7 +1073,8 @@ V.account = () => {
       <a href="${waHref(SUPPORT_WA, 'Bonjour FoodConnect, j\'ai besoin d\'aide.')}">${ic('help', 20)}<span class="sp">Aide et support<div class="sm muted">Discuter sur WhatsApp</div></span>${ic('chev', 18)}</a>
       <button onclick="A.logout()" style="color:var(--red)">${ic('logout', 20)}<span class="sp">Se déconnecter</span></button>
     </div>
-    ${spaces}<div class="gap"></div><button class="btn ghost" onclick="A.reset()">Réinitialiser la démo</button></div></div>`,
+    ${u.role === 'client' ? `<p class="sm muted" style="text-align:center;margin-top:16px">Tu es restaurateur ou livreur ? <a href="${waHref(SUPPORT_WA, 'Bonjour, je veux rejoindre FoodConnect comme restaurant / livreur. Mon numéro de compte : ' + u.phone)}" style="color:var(--pri);font-weight:700">Rejoins-nous</a></p>` : ''}
+    </div></div>`,
   };
 };
 
@@ -1041,12 +1133,14 @@ V.compare = () => {
 };
 
 /* ---------- Espace restaurant ---------- */
-function backToClient() { return `<button class="ib" onclick="A.space('client')" aria-label="Quitter l'espace">${ic('swap', 20)}</button>`; }
+function backToClient() { return `<button class="ib" onclick="go('#/account')" aria-label="Quitter l'espace">${ic('swap', 20)}</button>`; }
 const today = t => new Date(t).toDateString() === new Date().toDateString();
 
 V.rd = tab => {
-  const u = me(); if (!u || u.role !== 'resto') return go('#/account');
-  const r = resto(u.rid), mine = S.orders.filter(o => o.rid === r.id);
+  const u = me(); if (!u || !['resto', 'admin'].includes(u.role)) return go('#/account');
+  const r = resto(myRid());
+  if (!r) return { h: `<div class="scr"><div class="top">${backToClient()}<h1>Mon restaurant</h1></div><div class="pad"><p class="muted">Aucun restaurant n'est relié à ce compte. Demande à l'administrateur de te l'attribuer.</p></div></div>` };
+  const mine = S.orders.filter(o => o.rid === r.id);
   const tday = mine.filter(o => today(o.t.created) && o.status !== 'refusee');
   const ca = tday.reduce((s, o) => s + o.sub, 0), com = tday.reduce((s, o) => s + o.commission, 0);
   const nNew = mine.filter(o => o.status === 'nouvelle').length;
@@ -1059,7 +1153,9 @@ V.rd = tab => {
     body = groups.map(([k, l]) => { const g = mine.filter(o => o.status === k); return g.length ? `<div class="h2">${l} (${g.length})</div>${g.map(oc).join('')}` : ''; }).join('') || '<p class="muted" style="text-align:center;padding-top:30px">Aucune commande pour le moment.</p>';
   } else if (tab === 'menu') {
     body = `<button class="btn" style="margin:14px 0" onclick="A.rEdit()">${ic('plus', 20)} Ajouter un plat</button>` +
-      r.menu.map(m => `<div class="dish ${m.off ? 'off' : ''}" style="opacity:1">${pic(m)}<div class="sp" onclick="A.rEdit('${m.id}')"><b>${esc(m.name)}</b><small>${esc(m.section)}</small><span class="p">${F(m.price)}</span></div>
+      (r.menu.length ? '' : '<p class="muted">Le menu est vide. Ajoute les plats avec leur prix (et une photo si possible).</p>') +
+      r.menu.map(m => `<div class="dish ${m.off ? 'off' : ''}" style="opacity:1">${pic(m)}<div class="sp" onclick="A.rEdit('${m.id}')"><b>${esc(m.name)}</b><small>${esc(m.section)} • toucher pour modifier</small><span class="p">${F(m.price)}</span></div>
+      <button class="ib" style="box-shadow:none;width:34px;height:34px;color:var(--red)" onclick="A.rDel('${m.id}')" aria-label="Supprimer">${ic('trash', 18)}</button>
       <div style="text-align:center"><button class="sw ${m.off ? '' : 'on'}" onclick="A.rDish('${m.id}')" aria-label="Disponible"></button><div class="sm muted" style="font-size:11px">${m.off ? 'Épuisé' : 'Dispo'}</div></div></div>`).join('');
   } else {
     body = `<div class="stats" style="margin-top:14px">
@@ -1083,8 +1179,8 @@ V.rd = tab => {
 };
 
 V.ro = id => {
-  const u = me(), o = order(id); if (!u || u.role !== 'resto' || !o) return go('#/rd/orders');
-  const dr = o.driver && userOf(o.driver);
+  const u = me(), o = order(id); if (!u || !['resto', 'admin'].includes(u.role) || !o) return go('#/rd/orders');
+  const dr = o.driver ? { name: o.dname || 'Le livreur' } : null;
   const acts = {
     nouvelle: `<div class="row"><button class="btn r" onclick="A.rRefuse(${o.id})">Refuser</button><button class="btn g" onclick="A.rAccept(${o.id})">Accepter</button></div>`,
     acceptee: `<button class="btn" onclick="A.rReady(${o.id})">${ic('check', 20)} La commande est prête</button>`,
@@ -1114,7 +1210,7 @@ V.dv = tab => {
   const mine = S.orders.filter(o => o.driver === u.id && ['acceptee', 'prete', 'en_route'].includes(o.status));
   const done = S.orders.filter(o => o.driver === u.id && o.status === 'livree');
   const gain = done.filter(o => today(o.t.delivered)).reduce((s, o) => s + o.fee, 0);
-  const card = (o, act) => { const r = resto(o.rid); return `<div class="oc"><div class="row"><b class="sp">#${o.id} • ${esc(r.name)}</b>${badge(o.status)}</div>
+  const card = (o, act) => { const r = resto(o.rid) || { name: o.rname, address: '', lat: o.address.lat, lng: o.address.lng }; return `<div class="oc"><div class="row"><b class="sp">#${o.id} • ${esc(r.name)}</b>${badge(o.status)}</div>
     <div class="sm muted" style="margin-top:6px">${ic('store', 14)} ${esc(r.address)}</div>
     <div class="sm muted" style="margin-top:3px">${ic('pin', 14)} ${esc(o.address.label)} • ${kmTxt(km(r, o.address))}</div>
     <div class="row" style="margin-top:10px"><span class="sp">Gain : <b class="ok">${F(o.fee)}</b>${o.pay.paid ? '' : `<div class="sm muted">Encaisser ${F(o.total)} en espèces</div>`}</span>${act}</div></div>`; };
@@ -1133,7 +1229,7 @@ V.dv = tab => {
 
 V.dc = id => {
   const u = me(), o = order(id); if (!u || u.role !== 'driver' || !o) return go('#/dv');
-  const r = resto(o.rid), toResto = o.status !== 'en_route';
+  const r = resto(o.rid) || { name: o.rname, address: '', phone: '', lat: o.address.lat, lng: o.address.lng, emoji: '🍽️', bg: '#3a2e26' }, toResto = o.status !== 'en_route';
   const dest = toResto ? r : o.address;
   let watch = null;
   const bottom = o.status === 'livree' ? `<p>Commande livrée ✅</p><a class="btn" href="#/dv">Retour</a>` : toResto
@@ -1147,30 +1243,32 @@ V.dc = id => {
     h: `<div class="dk" style="display:flex;flex-direction:column;height:100vh"><div class="top"><button class="ib" onclick="go('#/dv')">${ic('back')}</button><h1>Commande #${o.id}<small>${toResto ? 'Direction le restaurant' : 'En route vers le client'}</small></h1>${badge(o.status)}</div>
       <div class="map full" id="m-dc" style="flex:1;height:auto"></div>
       <div style="background:var(--dark-2);border-radius:22px 22px 0 0;margin-top:-18px;position:relative;z-index:5;padding:18px 16px calc(16px + var(--bot))">
-      <div class="sm muted" style="margin-bottom:10px" id="dist">${kmTxt(km(driverPos(o), dest))} jusqu'à ${toResto ? 'le restaurant' : 'au client'}</div>${bottom}</div></div>`,
+      <div class="sm muted" style="margin-bottom:10px" id="dist">${driverPos(o) ? kmTxt(km(driverPos(o), dest)) + ' jusqu\'à ' + (toResto ? 'le restaurant' : 'au client') : 'Recherche de ta position GPS…'}</div>${bottom}</div></div>`,
     after() {
       const m = mkMap('m-dc', dest, 14, true);
       if (m) {
         L.marker([r.lat, r.lng], { icon: mk('mk-r', r.emoji) }).addTo(m);
         L.marker([o.address.lat, o.address.lng], { icon: mk('mk-c', '🏠') }).addTo(m);
         L.polyline([[r.lat, r.lng], [o.address.lat, o.address.lng]], { color: '#3b82f6', weight: 5 }).addTo(m);
-        const p = driverPos(o); var dm = L.marker([p.lat, p.lng], { icon: mk('mk-d', '🛵'), zIndexOffset: 1000 }).addTo(m);
+        const p = driverPos(o) || r; var dm = L.marker([p.lat, p.lng], { icon: mk('mk-d', '🛵'), zIndexOffset: 1000 }).addTo(m);
         fit(m, [r, o.address, p]);
       }
       // Position GPS réelle du livreur, partagée avec le client
       if (navigator.geolocation && o.status !== 'livree') {
         watch = navigator.geolocation.watchPosition(pos => {
           const cur = order(id); if (!cur) return;
-          cur.live = { lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() };
-          // On ignore une position à plus de 50 km (téléphone de test hors Cotonou)
-          if (km(cur.live, cur.address) > 50) delete cur.live; else save();
+          const live = { lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() };
+          cur.live = live;
+          // Envoi à Firebase au plus toutes les 15 secondes, pour que le client suive le livreur
+          if (!cur.liveSent || Date.now() - cur.liveSent > 15000) { cur.liveSent = Date.now(); FB.updateDoc(FB.doc(FB.db, 'orders', String(id)), { live }).catch(() => { }); }
         }, () => { }, { enableHighAccuracy: true, maximumAge: 10000 });
       }
       const st = o.status;
       timers.push(setInterval(() => {
         const cur = order(id); if (!cur) return;
         if (cur.status !== st) { if (watch !== null) navigator.geolocation.clearWatch(watch); return render(); }
-        const p = driverPos(cur); if (dm) dm.setLatLng([p.lat, p.lng]);
+        const p = driverPos(cur); if (!p) return;
+        if (dm) dm.setLatLng([p.lat, p.lng]);
         const el = $('#dist'); if (el) el.textContent = `${kmTxt(km(p, dest))} jusqu'à ${toResto ? 'le restaurant' : 'au client'}`;
       }, 2000));
       timers.push(setInterval(() => { if (!location.hash.startsWith('#/dc/') && watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; } }, 1000));
@@ -1184,18 +1282,20 @@ V.ad = tab => {
   const ok = S.orders.filter(o => o.status !== 'refusee');
   const clients = S.users.filter(x => x.role === 'client'), drivers = S.users.filter(x => x.role === 'driver');
   const com = ok.reduce((s, o) => s + o.commission, 0), ca = ok.reduce((s, o) => s + o.total, 0);
-  // 6 jours précédents : chiffres d'exemple (démo) ; aujourd'hui : vraies commandes du téléphone
-  const demoDays = [42000, 56500, 38000, 61000, 72500, 80500];
   const days = [...Array(7)].map((_, i) => { const dt = new Date(); dt.setDate(dt.getDate() - (6 - i)); return dt; });
-  const vals = days.map((dt, i) => i === 6 ? ok.filter(o => today(o.t.created)).reduce((s, o) => s + o.total, 0) : demoDays[i]);
+  const vals = days.map(dt => ok.filter(o => new Date(o.t.created).toDateString() === dt.toDateString()).reduce((s, o) => s + o.total, 0));
   const mx = Math.max(...vals, 1);
   let body = '';
   if (tab === 'orders') {
     body = S.orders.map(o => `<div class="oc"><div class="row"><b class="sp">#${o.id} • ${esc(o.rname)}</b>${badge(o.status)}</div><div class="sm muted" style="margin-top:4px">${esc(o.cname)} • ${dday(o.t.created)} ${hhmm(o.t.created)} • ${esc(o.pay.label)}</div><div class="row" style="margin-top:6px"><span class="sm sp muted">Commission ${F(o.commission)}</span><b>${F(o.total)}</b></div></div>`).join('') || '<p class="muted">Aucune commande.</p>';
   } else if (tab === 'restos') {
-    body = S.restos.map(r => { const n = S.orders.filter(o => o.rid === r.id && o.status !== 'refusee'); return `<div class="oc row"><div class="rimg" style="width:46px;height:46px;font-size:24px;border-radius:12px;background:${r.bg}">${r.emoji}</div><div class="sp"><b>${esc(r.name)}</b><div class="sm muted">${n.length} commande(s) • ${F(n.reduce((s, o) => s + o.commission, 0))} de commission</div><div class="sm ${r.suspended ? 'ko' : 'ok'}">${r.suspended ? 'Suspendu' : 'Actif'}</div></div><button class="sw ${r.suspended ? '' : 'on'}" onclick="A.aResto('${r.id}')" aria-label="Actif"></button></div>`; }).join('');
+    body = `<button class="btn" style="margin:14px 0 10px" onclick="A.aRestoForm()">${ic('plus', 20)} Ajouter un restaurant</button>` +
+      (S.restos.length < 3 ? `<button class="btn ghost" onclick="A.aSeed()">Ajouter les 7 restaurants d'exemple (pour tester)</button>` : '') +
+      S.restos.map(r => { const n = S.orders.filter(o => o.rid === r.id && o.status !== 'refusee'); return `<div class="oc"><div class="row"><div class="rimg" style="width:46px;height:46px;font-size:24px;border-radius:12px;background:${r.bg}">${r.emoji}</div><div class="sp"><b>${esc(r.name)}</b>${r.example ? ' <span class="tag">exemple</span>' : ''}<div class="sm muted">${r.menu.length} plat(s) • ${n.length} commande(s) • ${F(n.reduce((s, o) => s + o.commission, 0))} de commission</div><div class="sm ${r.suspended ? 'ko' : 'ok'}">${r.suspended ? 'Suspendu (invisible)' : 'Visible'}</div></div><button class="sw ${r.suspended ? '' : 'on'}" onclick="A.aResto('${r.id}')" aria-label="Visible"></button></div>
+        <div class="row" style="margin-top:10px;gap:8px"><button class="chip" onclick="A.manage('${r.id}')">${ic('menu', 14)} Menu et commandes</button><button class="chip" onclick="A.aRestoForm('${r.id}')">${ic('edit', 14)} Infos</button><button class="chip" style="color:var(--red)" onclick="A.aDelResto('${r.id}')">${ic('trash', 14)}</button></div></div>`; }).join('');
   } else if (tab === 'users') {
-    body = S.users.map(x => `<div class="oc row"><div class="av" style="width:42px;height:42px;font-size:17px;background:#3a2e26;color:#fff">${esc(x.name[0])}</div><div class="sp"><b>${esc(x.name)}</b><div class="sm muted">${esc(x.phone)}</div></div><span class="tag">${{ client: 'Client', resto: 'Restaurant', driver: 'Livreur', admin: 'Admin' }[x.role]}</span></div>`).join('');
+    body = `<p class="sm muted" style="margin:12px 2px">Pour qu'un restaurateur ou un livreur ait son espace : il crée un compte client dans l'application, puis tu changes son rôle ici.</p>` +
+      S.users.map(x => `<a class="oc row" href="#" onclick="event.preventDefault();A.aRole('${x.id}')"><div class="av" style="width:42px;height:42px;font-size:17px;background:#3a2e26;color:#fff">${esc((x.name || '?')[0])}</div><div class="sp"><b>${esc(x.name)}</b><div class="sm muted">${esc(x.phone)}</div></div><span class="tag">${x.role === 'resto' ? 'Gérant' + (resto(x.rid) ? ' · ' + esc(resto(x.rid).name) : '') : { client: 'Client', driver: 'Livreur' }[x.role] || x.role}</span></a>`).join('');
   } else {
     body = `<div class="stats" style="margin-top:14px">
       <div class="stat"><span>${ic('users', 16)} Clients inscrits</span><b>${clients.length}</b></div>
@@ -1204,7 +1304,7 @@ V.ad = tab => {
       <div class="stat"><span>${ic('receipt', 16)} Commandes</span><b>${S.orders.length}</b></div></div>
       <div class="card" style="margin-top:12px"><div class="row"><b class="sp">Chiffre d'affaires</b><span class="sm muted">7 jours</span></div>
       <div class="bars">${vals.map((v, i) => `<div class="${i === 6 ? 'today' : ''}"><span>${v >= 1000 ? Math.round(v / 1000) + 'k' : v}</span><i style="height:${Math.max(3, v / mx * 100)}%"></i>${days[i].toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</div>`).join('')}</div>
-      <div class="sm muted" style="margin-top:8px">Les 6 jours précédents sont des chiffres d'exemple ; aujourd'hui = les vraies commandes passées sur ce téléphone.</div></div>
+      <div class="sm muted" style="margin-top:8px">Total des commandes (hors refusées) jour par jour.</div></div>
       <div class="stats" style="margin-top:12px"><div class="stat"><span>Volume total</span><b>${F(ca)}</b></div><div class="stat"><span>Commissions (7 %)</span><b class="ok">${F(com)}</b></div></div>`;
   }
   const t = tab || 'home';
@@ -1216,4 +1316,69 @@ V.ad = tab => {
   };
 };
 
+/* ---------- Firebase : connexion et écoute en temps réel ---------- */
+let FB = null;
+const subs = {};
+function unsub(k) { if (subs[k]) { subs[k](); delete subs[k]; } }
+// Ne redessine pas l'écran pendant que la personne tape ou qu'une fenêtre est ouverte
+function softRender(routes) {
+  const r = parse().parts[0] || '';
+  if (routes && !routes.includes(r)) return;
+  if ($('#ov') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
+  const y = scrollY; render(); scrollTo(0, y);
+}
+const srcOrders = {};
+function mergeOrders() {
+  const all = {}; Object.values(srcOrders).forEach(list => list.forEach(o => { all[o.id] = o; }));
+  S.orders = Object.values(all).sort((a, b) => (b.t && b.t.created || 0) - (a.t && a.t.created || 0));
+  softRender(['ad', 'orders']);
+}
+function listenOrders() {
+  ['oc', 'or', 'od1', 'od2', 'oa'].forEach(k => { unsub(k); delete srcOrders[k]; });
+  const u = me(); if (!u) { S.orders = []; return; }
+  const col = FB.collection(FB.db, 'orders');
+  const on = (k, q) => { subs[k] = FB.onSnapshot(q, snap => { srcOrders[k] = snap.docs.map(d => d.data()); mergeOrders(); }, e => console.warn(k, e.code)); };
+  if (u.role === 'admin') { on('oa', col); return; }
+  on('oc', FB.query(col, FB.where('cid', '==', u.id)));
+  if (u.role === 'resto' && u.rid) on('or', FB.query(col, FB.where('rid', '==', u.rid)));
+  if (u.role === 'driver') {
+    on('od1', FB.query(col, FB.where('driver', '==', null), FB.where('status', 'in', ['acceptee', 'prete'])));
+    on('od2', FB.query(col, FB.where('driver', '==', u.id)));
+  }
+}
+function listenUsers() {
+  unsub('users');
+  if (!me() || me().role !== 'admin') { S.users = []; return; }
+  subs.users = FB.onSnapshot(FB.collection(FB.db, 'users'), snap => { S.users = snap.docs.map(d => ({ id: d.id, ...d.data() })); softRender(['ad']); });
+}
+function startFirebase() {
+  const f = window.FBSDK; if (!f || FB) return;
+  const app = f.initializeApp(FIREBASE_CONFIG);
+  FB = { ...f, auth: f.getAuth(app), db: f.initializeFirestore(app, { localCache: f.persistentLocalCache(), ignoreUndefinedProperties: true }) };
+  let restosReady = false, authReady = false;
+  const ready = () => { if (restosReady && authReady && !S.ready) { S.ready = true; render(); } };
+  FB.onSnapshot(FB.collection(FB.db, 'restos'), snap => {
+    S.restos = snap.docs.map(d => ({ menu: [], reviews: [], tags: [], cats: [], rating: 0, nrev: 0, ...d.data(), id: d.id }));
+    restosReady = true; ready(); softRender(['home', 'explore', 'resto', 'budget', 'compare', 'rd', 'ad']);
+  }, e => { console.warn('restos', e.code); restosReady = true; ready(); });
+  FB.onAuthStateChanged(FB.auth, user => {
+    unsub('profile'); S.authUser = user;
+    if (!user) { S.profile = null; listenOrders(); listenUsers(); authReady = true; ready(); if (S.ready) softRender(); return; }
+    subs.profile = FB.onSnapshot(FB.doc(FB.db, 'users', user.uid), async d => {
+      if (!d.exists()) {
+        // Compte créé mais fiche absente (coupure réseau) : on la recrée
+        const p = S.pendingProfile || { name: 'Client', phone: normPhone(user.email.split('@')[0]) || '', email: '', role: 'client', created: Date.now() };
+        try { await FB.setDoc(FB.doc(FB.db, 'users', user.uid), p); } catch (e) { console.warn(e); }
+        return;
+      }
+      const before = me() && me().role + me().rid;
+      S.profile = { ...d.data(), id: user.uid };
+      if (!before || before !== me().role + me().rid) { listenOrders(); listenUsers(); }
+      authReady = true; ready(); softRender();
+    }, e => { console.warn('profile', e.code); authReady = true; ready(); });
+  });
+  setTimeout(() => { restosReady = true; ready(); }, 2500); // ne bloque pas l'écran si le réseau est lent
+  setTimeout(() => { if (!S.ready) { S.ready = true; render(); toast('Connexion lente… les données arrivent.'); } }, 8000);
+}
+if (window.FBSDK) startFirebase(); else window.addEventListener('fb-ready', startFirebase);
 render();
