@@ -3,134 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b3261e">
+<meta name="theme-color" content="#1c0f08">
+<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Commande en ligne, directement sur WhatsApp">
-<meta property="og:description" content="Le client choisit ses plats, le total se calcule tout seul, la commande arrive prête sur WhatsApp. Démo par Prinel.">
+<meta property="og:title" content="Votre restaurant en ligne — commandes sur WhatsApp">
+<meta property="og:description" content="Vos clients choisissent leurs plats, le total se calcule tout seul, et la commande vous arrive prête sur WhatsApp. Démo par Prinel.">
 <meta property="og:image" content="https://prunelhoungue-lang.github.io/volt-bloc/services/facebook/prinel-couverture.png">
-<meta property="og:image:width" content="1640">
-<meta property="og:image:height" content="856">
 <meta name="twitter:card" content="summary_large_image">
 <title>Chez Tantie — commande en ligne (démo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf7f2;--ink:#2a1d14;--mute:#7a6a5c;--line:#eee3d6;--pri:#b3261e;--wa:#1faa59;--r:14px}
+:root{--bg:#fff8f0;--ink:#2a160b;--mute:#8b6f5e;--line:#f1e2d3;--pri:#e8590c;--pri2:#ff922b;--grad:linear-gradient(135deg,#e8590c,#ff922b);--wa:#25d366;--dark:#1c0f08}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,Roboto,sans-serif;font-size:16px;overflow-x:hidden}
-.demo{background:#2a1d14;color:#fff;font-size:13px;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-.demo a{color:#ffd28a}
-header{background:var(--pri);color:#fff;padding:20px 18px 18px}
-header h1{margin:0;font-size:26px}
-header p{margin:4px 0 0;opacity:.9;font-size:14px}
-.open{display:inline-block;margin-top:10px;background:#ffffff22;border-radius:999px;padding:4px 10px;font-size:13px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none;border-bottom:1px solid var(--line)}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.demo{background:var(--dark);color:#ffd8a8;font-size:13px;text-align:center;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;line-height:1.35}
+.demo b{color:#fff}.demo a{color:#ffd8a8}
+.hero{position:relative;background:radial-gradient(circle at 80% 10%,#ff922b55,transparent 55%),radial-gradient(circle at 10% 90%,#e8590c44,transparent 50%),var(--dark);color:#fff;padding:22px 18px 26px;overflow:hidden}
+.hero .top{display:flex;align-items:center;gap:12px}
+.hero .lg{width:56px;height:56px;border-radius:18px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 20px #e8590c66}
+.hero h1{margin:0;font-size:26px;line-height:1.1}
+.hero .sub{opacity:.8;font-size:13.5px;margin-top:3px}
+.hero .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero .pill{background:#ffffff1a;border:1px solid #ffffff26;border-radius:999px;padding:5px 11px;font-size:12.5px}
+.hero .big{margin-top:18px;display:flex;gap:10px;font-size:46px;filter:drop-shadow(0 6px 10px #0007)}
+.hero .big span{animation:fl 3s ease-in-out infinite}
+.hero .big span:nth-child(2){animation-delay:.4s}.hero .big span:nth-child(3){animation-delay:.8s}.hero .big span:nth-child(4){animation-delay:1.2s}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.hero p.h{font-size:20px;font-weight:700;line-height:1.25;margin:16px 0 0}
+.hero p.h em{font-style:normal;color:var(--pri2)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-14px 14px 0;position:relative;z-index:2}
+.steps div{background:#fff;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 8px 22px #2a160b1a;font-size:12px;font-weight:600;line-height:1.25}
+.steps b{display:block;font-size:24px;margin-bottom:4px}
+.promo{margin:16px 14px 0;border-radius:20px;background:var(--grad);color:#fff;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 24px #e8590c44}
+.promo .e{font-size:44px}
+.promo b{display:block;font-size:17px}
+.promo small{opacity:.95;font-size:13px}
+.promo button{margin-left:auto;flex:none;border:0;border-radius:999px;background:#fff;color:var(--pri);font-weight:800;padding:10px 14px;cursor:pointer}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav a{flex:none;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px}
-main{max-width:720px;margin:0 auto;padding:6px 16px 130px}
-h2{font-size:19px;margin:20px 0 10px;scroll-margin-top:64px}
-.item{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.pic{flex:none;width:64px;height:64px;border-radius:12px;background:#fdebd8;display:flex;align-items:center;justify-content:center;font-size:34px}
-.info{flex:1;min-width:0}
-.info b{display:block}
-.info small{color:var(--mute);display:block;line-height:1.35}
-.info .p{font-weight:800;margin-top:4px;display:block}
-.qty{display:flex;align-items:center;gap:8px}
-.qty button{width:34px;height:34px;border-radius:50%;border:0;font-size:20px;font-weight:700;cursor:pointer;background:#f6e8da;color:var(--pri)}
-.qty button.add{background:var(--pri);color:#fff}
-.qty span{min-width:16px;text-align:center;font-weight:700}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none;z-index:10}
-.bar.on{display:block}
-.bar .in{max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:center}
-.bar .tot{flex:1;min-width:0}
-.bar .tot small{color:var(--mute);display:block}
-.bar .tot b{font-size:19px}
-.btn{border:0;border-radius:12px;padding:14px 16px;font-weight:700;font-size:16px;cursor:pointer;background:var(--wa);color:#fff}
-dialog{border:0;border-radius:18px;padding:0;width:min(94vw,480px);color:var(--ink)}
-dialog::backdrop{background:#0008}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+nav a.on{background:var(--grad);color:#fff;border-color:transparent}
+main{max-width:720px;margin:0 auto;padding:0 14px 140px}
+h2{font-size:20px;margin:18px 2px 10px;scroll-margin-top:70px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px #2a160b12;display:flex;flex-direction:column;position:relative}
+.card .pic{aspect-ratio:1.15;display:flex;align-items:center;justify-content:center;font-size:66px}
+.card .tag{position:absolute;top:10px;left:10px;background:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;color:var(--pri);box-shadow:0 2px 6px #0002}
+.card .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.card b{font-size:14.5px;line-height:1.25}
+.card small{color:var(--mute);font-size:12px;line-height:1.3}
+.card .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
+.card .p{font-weight:800;font-size:16px;color:var(--pri)}
+.add{border:0;width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px #e8590c55}
+.qty{display:flex;align-items:center;gap:6px;background:#fff3e6;border-radius:999px;padding:3px}
+.qty button{border:0;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--pri);font-size:18px;font-weight:800;cursor:pointer}
+.qty span{min-width:14px;text-align:center;font-weight:800}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;display:none}
+.bar.on{display:block;animation:up .25s}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.bar button{width:100%;max-width:700px;margin:0 auto;display:flex;align-items:center;gap:12px;border:0;border-radius:18px;background:var(--wa);color:#fff;padding:14px 16px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 10px 26px #25d36666}
+.bar .n{background:#fff;color:#128c3e;border-radius:10px;padding:3px 9px;font-size:14px}
+.bar .t{margin-left:auto}
+dialog{border:0;border-radius:24px;padding:0;width:min(94vw,480px);max-height:92vh;color:var(--ink)}
+dialog::backdrop{background:#000a}
 form{padding:18px;display:flex;flex-direction:column;gap:10px}
-form h3{margin:0}
-label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
-input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);background:#fff}
-.recap{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-line}
-.row{display:flex;gap:8px}.row .btn{flex:1}
-.btn.gh{background:#f3ece4;color:var(--ink)}
+form h3{margin:0;font-size:21px}
+.recap{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:14px}
+.recap div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.recap .tot{border-top:1px dashed #e7cdb3;margin-top:6px;padding-top:8px;font-weight:800;font-size:16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600;color:var(--mute)}
+input,select,textarea{border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff}
+.btns{display:flex;gap:8px}
+.btns button{flex:1;border:0;border-radius:14px;padding:13px;font-weight:700;cursor:pointer}
+.btns .ok{background:var(--wa);color:#fff}
+.btns .no{background:#f3ece4}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-20px);background:var(--dark);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.cta{margin:28px 0 0;border-radius:22px;background:var(--dark);color:#fff;padding:20px;text-align:center}
+.cta b{display:block;font-size:19px;margin-bottom:6px}
+.cta p{margin:0 0 14px;opacity:.85;font-size:14px}
+.cta a{display:inline-block;background:var(--wa);color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:12px 18px}
 </style>
 </head>
 <body>
-<div class="demo">Démo réalisée par <a href="../">Prinel</a> — votre commerce peut avoir la même.</div>
-<header>
- <h1>🍲 Chez Tantie</h1>
- <p>Cuisine locale faite maison · Livraison campus & quartier</p>
- <span class="open">🟢 Ouvert · 11 h – 22 h</span>
-</header>
+<div class="demo">🧪 <b>Démo Prinel</b> — voici ce que <b>vos clients</b> verront. Essayez de commander 👇</div>
+
+<section class="hero">
+ <div class="top"><div class="lg">🍲</div><div><h1>Chez Tantie</h1><div class="sub">Cuisine locale · Fast-food · Jus maison</div></div></div>
+ <div class="pills"><span class="pill">🟢 Ouvert · 11 h – 23 h</span><span class="pill">🛵 Livraison rapide</span><span class="pill">⭐ 4,8 (230 avis)</span></div>
+ <div class="big"><span>🍔</span><span>🍛</span><span>🌯</span><span>🍹</span></div>
+ <p class="h">Choisissez, on prépare,<br><em>on vous livre</em> 😋</p>
+</section>
+
+<div class="steps"><div><b>👆</b>Je choisis</div><div><b>🧮</b>Total auto</div><div><b>💬</b>Commande WhatsApp</div></div>
+
+<div class="promo"><div class="e">🍟</div><div><b>Pack du jour −20 %</b><small>Shawarma + frites + jus</small></div><button type="button" data-add="pack1">Ajouter</button></div>
+
 <nav id="nav"></nav>
 <main id="menu"></main>
 
-<div class="bar" id="bar"><div class="in">
- <div class="tot"><small id="nb"></small><b id="tot"></b></div>
- <button class="btn" id="go">Commander</button>
-</div></div>
+<div class="bar" id="bar"><button type="button" id="go"><span class="n" id="nb">0</span>Voir ma commande<span class="t" id="tot"></span></button></div>
 
 <dialog id="dlg"><form id="form" method="dialog">
- <h3>Finaliser la commande</h3>
+ <h3>🧾 Ma commande</h3>
  <div class="recap" id="recap"></div>
- <label>Ton prénom<input name="nom" required maxlength="30"></label>
- <label>Mode<select name="mode"><option>Livraison (+500 F)</option><option>À emporter</option></select></label>
- <label>Adresse / repère<input name="adr" maxlength="80" placeholder="Ex : Cité U, bât. B, chambre 12"></label>
- <label>Remarque<textarea name="rem" rows="2" maxlength="160" placeholder="Ex : pas trop pimenté"></textarea></label>
- <div class="row"><button type="button" class="btn gh" id="cancel">Retour</button><button class="btn" type="submit">Envoyer sur WhatsApp</button></div>
+ <label>Votre prénom<input name="nom" required maxlength="30" placeholder="Ex : Awa"></label>
+ <label>Livraison ou à emporter ?<select name="mode"><option value="liv">🛵 Livraison (+500 F)</option><option value="emp">🏃 Je passe récupérer</option></select></label>
+ <label>Adresse / repère<input name="adr" maxlength="80" placeholder="Ex : Ouando, près de la pharmacie"></label>
+ <label>Remarque<textarea name="rem" rows="2" maxlength="160" placeholder="Ex : pas trop pimenté 🌶️"></textarea></label>
+ <div class="btns"><button type="button" class="no" id="cancel">Retour</button><button type="submit" class="ok">💬 Envoyer sur WhatsApp</button></div>
 </form></dialog>
+<div class="toast" id="toast"></div>
 
 <script>
 // Démo : les commandes de test arrivent chez Prinel. Pour un vrai client, mettre son numéro.
 const WHATSAPP='2290162249923';
+const LIV=500;
 const MENU=[
- {cat:'Plats',items:[
-  ['🍛','Riz au gras + poulet','Riz parfumé, poulet braisé, sauce tomate',1500],
-  ['🥘','Pâte + sauce légumes','Pâte de maïs, sauce gombo ou légumes, viande',1000],
-  ['🍗','Attiéké poisson','Attiéké, poisson braisé, piment, oignons',1500],
-  ['🫘','Haricot + gari + alloco','Le classique, avec huile rouge',700]]},
- {cat:'Grillades',items:[
-  ['🍢','Brochettes de bœuf (x3)','Bien épicées',1000],
-  ['🐟','Poisson braisé entier','Avec alloco ou frites',2500]]},
- {cat:'Boissons',items:[
-  ['🧃','Jus de bissap','Fait maison, 50 cl',300],
-  ['🍍','Jus d\'ananas','Fait maison, 50 cl',400],
-  ['💧','Eau minérale','1,5 L',400]]}
+ {cat:'🔥 Packs',bg:'#ffe8cc',items:[
+  {id:'pack1',ic:'🌯',n:'Pack Shawarma',d:'Shawarma + frites + jus',p:3200,old:4000,tag:'−20 %'},
+  {id:'pack2',ic:'🍔',n:'Pack Burger',d:'Burger + frites + soda',p:3500,tag:'Best-seller'},
+  {id:'pack3',ic:'🍗',n:'Pack Famille',d:'Poulet entier + 4 portions frites',p:9000}]},
+ {cat:'🍛 Plats locaux',bg:'#fff0d6',items:[
+  {id:'loc1',ic:'🍛',n:'Riz au gras + poulet',d:'Poulet braisé, sauce tomate',p:1500,tag:'⭐ Top'},
+  {id:'loc2',ic:'🥘',n:'Pâte + sauce légumes',d:'Gombo ou légumes, viande',p:1000},
+  {id:'loc3',ic:'🐟',n:'Attiéké poisson',d:'Poisson braisé, piment, oignons',p:1500},
+  {id:'loc4',ic:'🫘',n:'Haricot + gari + alloco',d:'Le classique',p:700}]},
+ {cat:'🍔 Fast-food',bg:'#ffe3e3',items:[
+  {id:'ff1',ic:'🌯',n:'Shawarma',d:'Poulet ou bœuf',p:2000},
+  {id:'ff2',ic:'🍔',n:'Burger maison',d:'Steak, fromage, crudités',p:2500},
+  {id:'ff3',ic:'🍕',n:'Pizza (moyenne)',d:'Reine ou 4 fromages',p:5000},
+  {id:'ff4',ic:'🍟',n:'Frites',d:'Grande portion',p:800}]},
+ {cat:'🍹 Boissons',bg:'#e6fcf5',items:[
+  {id:'b1',ic:'🧃',n:'Jus de bissap',d:'Fait maison, 50 cl',p:300},
+  {id:'b2',ic:'🍍',n:"Jus d'ananas",d:'Fait maison, 50 cl',p:400},
+  {id:'b3',ic:'🥤',n:'Soda',d:'33 cl',p:500},
+  {id:'b4',ic:'💧',n:'Eau minérale',d:'1,5 L',p:400}]}
 ];
+const all={};MENU.forEach(c=>c.items.forEach(i=>all[i.id]={...i,bg:c.bg}));
+const cart={};
+const $=s=>document.querySelector(s);
 const fmt=n=>new Intl.NumberFormat('fr-FR').format(n)+' F';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const all=MENU.flatMap(c=>c.items),cart={};
-document.getElementById('nav').innerHTML=MENU.map((c,i)=>`<a href="#c${i}">${esc(c.cat)}</a>`).join('');
-let k=0;
-document.getElementById('menu').innerHTML=MENU.map((c,i)=>`<h2 id="c${i}">${esc(c.cat)}</h2>`+c.items.map(([ic,n,d,p])=>{const id=k++;return`
- <div class="item"><div class="pic">${ic}</div><div class="info"><b>${esc(n)}</b><small>${esc(d)}</small><span class="p">${fmt(p)}</span></div>
- <div class="qty"><button data-m="${id}" aria-label="Retirer">−</button><span id="q${id}">0</span><button class="add" data-p="${id}" aria-label="Ajouter">+</button></div></div>`}).join('')).join('');
-function upd(){
- let n=0,t=0;for(const id in cart){n+=cart[id];t+=cart[id]*all[id][3]}
- all.forEach((_,i)=>document.getElementById('q'+i).textContent=cart[i]||0);
- document.getElementById('bar').classList.toggle('on',n>0);
- document.getElementById('nb').textContent=n+(n>1?' articles':' article');
- document.getElementById('tot').textContent=fmt(t);
- return t;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1300)}
+$('#nav').innerHTML=MENU.map((c,i)=>`<a href="#c${i}" class="${i?'':'on'}">${esc(c.cat)}</a>`).join('');
+function ctl(id){const q=cart[id]||0;return q?`<div class="qty"><button type="button" data-m="${id}">−</button><span>${q}</span><button type="button" data-add="${id}">+</button></div>`:`<button type="button" class="add" data-add="${id}" aria-label="Ajouter">+</button>`}
+function render(){
+ $('#menu').innerHTML=MENU.map((c,i)=>`<h2 id="c${i}">${esc(c.cat)}</h2><div class="grid">`+c.items.map(it=>`
+  <div class="card">${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}<div class="pic" style="background:${c.bg}">${it.ic}</div>
+  <div class="bd"><b>${esc(it.n)}</b><small>${esc(it.d)}</small>
+  <div class="row"><span class="p">${fmt(it.p)}${it.old?` <s style="color:#b9a495;font-size:12px;font-weight:500">${fmt(it.old)}</s>`:''}</span><span id="ctl-${it.id}">${ctl(it.id)}</span></div></div></div>`).join('')+'</div>').join('')+
+ `<div class="cta"><b>Vous avez un restaurant ? 🍽️</b><p>Prinel crée la même page avec <b>vos plats</b>, <b>vos prix</b> et <b>votre numéro</b>.</p><a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Bonjour Prinel, je veux une page de commande pour mon restaurant 🍽️')}" target="_blank" rel="noopener">💬 Je veux la même</a></div>`;
+ bar();
 }
-document.getElementById('menu').onclick=e=>{
- const p=e.target.dataset.p,m=e.target.dataset.m;
- if(p!==undefined)cart[p]=(cart[p]||0)+1;
- if(m!==undefined&&cart[m]){cart[m]--;if(!cart[m])delete cart[m]}
- upd();
-};
-const lines=()=>Object.keys(cart).map(id=>`${cart[id]} × ${all[id][1]} — ${fmt(cart[id]*all[id][3])}`).join('\n');
-const dlg=document.getElementById('dlg'),form=document.getElementById('form');
-document.getElementById('go').onclick=()=>{document.getElementById('recap').textContent=lines()+'\nTotal : '+fmt(upd());dlg.showModal()};
-document.getElementById('cancel').onclick=()=>dlg.close();
-form.onsubmit=e=>{
- e.preventDefault();const f=Object.fromEntries(new FormData(form));
- const liv=f.mode.startsWith('Livraison')?500:0,t=upd()+liv;
- const msg=`🧪 *DÉMO* — 🍲 *Nouvelle commande — Chez Tantie*\n\n${lines()}\n${liv?'Livraison — '+fmt(liv)+'\n':''}*Total : ${fmt(t)}*\n\n👤 ${f.nom}\n🚚 ${f.mode}${f.adr?'\n📍 '+f.adr:''}${f.rem?'\n📝 '+f.rem:''}`;
- window.open('https://wa.me/'+WHATSAPP.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank','noopener');
- dlg.close();
-};
+function total(){let n=0,t=0;for(const id in cart){n+=cart[id];t+=cart[id]*all[id].p}return{n,t}}
+function bar(){const{n,t}=total();$('#bar').classList.toggle('on',n>0);$('#nb').textContent=n;$('#tot').textContent=fmt(t)}
+function upd(id){const e=document.getElementById('ctl-'+id);if(e)e.innerHTML=ctl(id);bar()}
+document.body.addEventListener('click',e=>{
+ const a=e.target.closest('[data-add]'),m=e.target.closest('[data-m]');
+ if(a){const id=a.dataset.add;cart[id]=(cart[id]||0)+1;upd(id);toast('✅ '+all[id].n+' ajouté')}
+ if(m){const id=m.dataset.m;cart[id]--;if(!cart[id])delete cart[id];upd(id)}
+});
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const i=x.target.id.slice(1);document.querySelectorAll('#nav a').forEach((a,k)=>a.classList.toggle('on',k==i))}}),{rootMargin:'-40% 0px -55% 0px'});
+render();document.querySelectorAll('main h2').forEach(h=>io.observe(h));
+function lines(){return Object.keys(cart).map(id=>({q:cart[id],it:all[id]}))}
+function recap(){const liv=$('[name=mode]').value==='liv'?LIV:0;const L=lines();
+ $('#recap').innerHTML=L.map(x=>`<div><span>${x.q} × ${esc(x.it.n)}</span><b>${fmt(x.q*x.it.p)}</b></div>`).join('')+(liv?`<div><span>🛵 Livraison</span><b>${fmt(liv)}</b></div>`:'')+`<div class="tot"><span>Total</span><span>${fmt(total().t+liv)}</span></div>`}
+$('#go').onclick=()=>{recap();$('#dlg').showModal()};
+$('[name=mode]').onchange=recap;
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#form').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const liv=f.mode==='liv'?LIV:0;
+ const msg=`🧪 *DÉMO* — 🍲 *Nouvelle commande — Chez Tantie*\n\n`+lines().map(x=>`${x.q} × ${x.it.n} — ${fmt(x.q*x.it.p)}`).join('\n')+(liv?`\n🛵 Livraison — ${fmt(liv)}`:'')+`\n*Total : ${fmt(total().t+liv)}*\n\n👤 ${f.nom}\n${liv?'🛵 Livraison':'🏃 À emporter'}`+(f.adr?`\n📍 ${f.adr}`:'')+(f.rem?`\n📝 ${f.rem}`:'');
+ window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg),'_blank','noopener');$('#dlg').close()};
 </script>
 </body>
 </html>
