@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+html,body{background:#0b0b0d}
+body::before{background:radial-gradient(circle,#e1060055,#e1060000 70%)}
+body::after{background:radial-gradient(circle,#ffcc0022,#ffcc0000 70%)}
+.brand{color:#ffcc00}
+em{color:#e10600}
+.phone{position:absolute;left:150px;top:400px;width:780px;height:1400px;border-radius:70px;border:16px solid #26262d;background:#000;overflow:hidden;box-shadow:0 50px 100px #000c;z-index:2}
+#f{width:374px;height:672px;border:0;transform:scale(2);transform-origin:0 0}
+#tap{position:absolute;width:110px;height:110px;border-radius:50%;background:#ffffff55;border:4px solid #fff;z-index:9;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .15s,transform .15s}
+#tap.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#wa{position:absolute;inset:0;background:#0b141a;z-index:4;display:flex;flex-direction:column;opacity:0;transition:opacity .35s;pointer-events:none}
+#wa.on{opacity:1}
+#wa .hd{background:#1f2c34;padding:40px 34px 28px;display:flex;align-items:center;gap:22px;font-size:34px;font-weight:700}
+#wa .hd i{width:76px;height:76px;border-radius:50%;background:#e10600;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:40px}
+#wa .hd small{display:block;font-size:24px;font-weight:500;color:#8696a0}
+#wa .m{margin:40px 30px;background:#202c33;color:#e9edef;border-radius:8px 30px 30px 30px;padding:30px;font-size:29px;line-height:1.45;white-space:pre-wrap;transform:translateY(30px);opacity:0;transition:all .4s}
+#wa.on .m{transform:none;opacity:1}
+.end{background:#0b0b0d}
+.scene{pointer-events:none}
+.opts{display:flex;flex-direction:column;align-items:center;padding:340px 60px 0;background:#0b0b0d;z-index:15}
+.opts .o{width:100%;display:flex;align-items:center;gap:30px;background:#17171b;border:2px solid #2a2a31;border-radius:32px;padding:34px 34px;margin-bottom:26px;text-align:left;opacity:0;transform:translateX(-60px);transition:all .45s cubic-bezier(.2,1.3,.4,1)}
+.opts .o.on{opacity:1;transform:none}
+.opts .o i{font-style:normal;font-size:70px;flex:none}
+.opts .o b{display:block;font-size:46px;line-height:1.15}
+.opts .o span{display:block;font-size:33px;color:#9a9aa6;margin-top:4px}
+.opts .o img{width:120px;height:120px;border-radius:16px;margin-left:auto;flex:none}
+
+.end .b{color:#ffcc00}
+.end .c{background:#25d366}
+</style></head><body>
+<div class="brand">PRINEL</div><div class="cap"></div>
+<div class="phone"><iframe id="f" src="../demo-resto/"></iframe><div id="wa"><div class="hd"><i>🔥</i><div>Client · Awa<small>en ligne</small></div></div><div class="m" id="m"></div></div></div>
+<div id="tap"></div>
+<div class="scene opts" id="opts"><div class="o" id="o0"><i>📋</i><div><b>Menu modifiable par vous</b><span>Prix, « Épuisé », plat du jour… depuis votre téléphone</span></div></div><div class="o" id="o1"><i>🔢</i><div><b>N° de commande automatique</b><span>Et le client est mémorisé pour la prochaine fois</span></div></div><div class="o" id="o2"><i>🕒</i><div><b>Ouvert / fermé automatique</b><span>Le client commande même la nuit, pour plus tard</span></div></div><div class="o" id="o3"><i>📲</i><div><b>S'installe comme une appli</b><span>Une icône sur l'écran du client</span></div></div><div class="o" id="o4"><i>💳</i><div><b>Paiement Mobile Money</b><span>MTN · Moov · Celtiis, avec le montant exact</span></div></div><div class="o" id="o5"><i>⭐</i><div><b>Avis de vos clients</b><span>Pour donner confiance</span></div></div><div class="o" id="o6"><i>🔳</i><div><b>QR code pour vos tables</b><span>Le client scanne et commande</span></div><img src="../demo-resto/affiche-qr.png" style="object-fit:cover;object-position:50% 40%"></div></div>
+<div class="scene end" id="end"><div class="b">PRINEL</div><h2>Ton restaurant<br>mérite <em>sa page</em> 🍽️</h2><div class="c">💬 Écris « RESTO »</div><p>WhatsApp +229 01 62 24 99 23</p></div>
+<script src="timeline.js"></script><script>
+window.tap=(x,y)=>{const t=$('#tap');t.style.left=x+'px';t.style.top=y+'px';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),280)};
+window.showWA=t=>{$('#m').innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*([^*]+)\*/g,'<b>$1</b>').replace(/🧪 <b>DÉMO<\/b> — /,'');on('#wa')};
+window.endv=()=>on('#end');
+window.optsv=()=>{on('#opts');for(let i=0;i<7;i++)setTimeout(()=>on('#o'+i),300+i*1100)};
+const f=$('#f');f.addEventListener('load',()=>{const w=f.contentWindow;w.open=u=>window.showWA(decodeURIComponent(u.split('text=')[1]||''));
+ const st=w.document.createElement('style');st.textContent='.demo{display:none}.toast{display:none!important}';w.document.head.appendChild(st);w.localStorage.clear()});
+</script></body></html>
