@@ -7,9 +7,12 @@
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Votre restaurant en ligne — commandes sur WhatsApp">
-<meta property="og:description" content="Menu, panier, livraison calculée, réservation : la commande vous arrive prête sur WhatsApp. Démo par Prinel.">
+<meta property="og:description" content="Menu, panier, livraison calculée, réservation, paiement Mobile Money : la commande vous arrive prête sur WhatsApp. Démo par Prinel.">
 <meta property="og:image" content="https://prunelhoungue-lang.github.io/volt-bloc/services/facebook/prinel-couverture.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Le Grill d'Or — commande en ligne (démo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -90,8 +93,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 .btns{display:flex;gap:8px;margin-top:4px}
 .btns button{flex:1;border:0;border-radius:14px;padding:13px;font-weight:700;cursor:pointer}
 .btns .ok{background:var(--wa);color:#fff}
-.photo{border:0;border-radius:14px;padding:13px;font-weight:800;cursor:pointer;background:var(--gold);color:#111;margin-top:4px}
-.tick{display:block;width:100%;border-radius:14px;margin:4px 0}
+
 .btns .no{background:var(--card2);color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--gold);color:#111;font-weight:700;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:50;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -100,12 +102,30 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 .cta p{margin:0 0 14px;color:var(--mute);font-size:14px}
 .cta a{display:inline-block;background:var(--wa);color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:12px 18px}
 footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
+
+.it .ph img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.top .open.off{color:#ffb4a8;background:#2a0f0c;border-color:#5a1d14}
+.closed{display:none;max-width:720px;margin:12px auto 0;padding:0 16px}
+.closed.on{display:block}
+.closed div{background:#2a0f0c;border:1px solid #5a1d14;color:#ffd2c9;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4}
+.pay{background:var(--bg);border:1px dashed #3a3a44;border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute);display:none}
+.pay.on{display:block}
+.pay b{color:var(--gold);font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.ordno{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+.inst{display:none;max-width:720px;margin:14px auto 0;padding:0 16px}
+.inst.on{display:block}
+.inst button{width:100%;border:1px dashed var(--gold);background:#ffcc000f;color:var(--gold);border-radius:16px;padding:12px;font-weight:700;cursor:pointer}
+.revs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+.revs::-webkit-scrollbar{display:none}
+.rev{flex:none;width:240px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px;color:var(--mute);line-height:1.4}
+.rev b{color:var(--ink);display:block;margin-bottom:4px}
+.rev span{color:var(--gold)}
 </style>
 </head>
 <body>
 <div class="demo">🧪 Démo Prinel — voici ce que <b>vos clients</b> verront. Essayez de commander !</div>
 
-<div class="top"><div class="lg">🔥</div><b>Le Grill <span>d'Or</span></b><span class="open">● Ouvert · 9 h – 23 h</span></div>
+<div class="top"><div class="lg">🔥</div><b>Le Grill <span>d'Or</span></b><span class="open" id="open"></span></div>
 
 <section class="hero">
  <span class="badge">GRILL · FAST-FOOD · LOCAL</span>
@@ -113,7 +133,7 @@ footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
  <div class="slogan">« Ça grille, ça régale. »</div>
  <p>Grillades, plats locaux et fast-food, livrés chez vous à Porto-Novo et Cotonou.</p>
  <div class="em">🍗🍔🍛🍹</div>
- <button class="pdj" type="button" data-add="pdj"><span class="px">3 500 F</span><span class="ic">🍽️</span><b>Plat du jour : poulet braisé</b><small>Plat + alloco + jus inclus · touchez pour ajouter</small></button>
+ <button class="pdj" type="button" id="pdj"></button>
  <div class="acts">
   <a class="menu" href="#menu">🍴 Voir le menu</a>
   <button type="button" id="resa">📅 Réserver</button>
@@ -121,7 +141,9 @@ footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
  </div>
 </section>
 
+<div class="closed" id="closed"><div>🌙 <b>Nous sommes fermés pour le moment.</b> Vous pouvez quand même commander : choisissez l'heure de livraison qui vous arrange.</div></div>
 <div class="why"><div><b>🧾</b>Total calculé tout seul</div><div><b>🛵</b>Livraison selon votre quartier</div><div><b>💬</b>Commande prête sur WhatsApp</div></div>
+<div class="inst" id="inst"><button type="button" id="instb">📲 Installer l'appli sur mon téléphone</button></div>
 
 <div class="sticky" id="menu">
  <div class="search">🔍<input id="q" type="search" placeholder="Rechercher un plat, une boisson…" aria-label="Rechercher"></div>
@@ -133,11 +155,14 @@ footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
 <a class="wa" id="wa" target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">💬</a>
 
 <dialog id="dlg"><form id="form" method="dialog">
- <h3>🧾 Ma commande</h3>
+ <h3>🧾 Ma commande<span class="ordno" id="ordno"></span></h3>
  <div class="recap" id="recap"></div>
- <label>Votre prénom<input name="nom" required maxlength="30" placeholder="Ex : Awa"></label>
+ <label>Votre prénom<input name="nom" required maxlength="30" placeholder="Ex : Awa" autocomplete="given-name"></label>
  <label>Livraison<select name="zone" id="zone"></select></label>
  <label>Adresse / repère<input name="adr" maxlength="80" placeholder="Ex : Ouando, près de la pharmacie"></label>
+ <label>Quand ?<select name="quand" id="quand"></select></label>
+ <label>Paiement<select name="pay" id="paysel"><option value="cash">💵 Espèces à la livraison</option><option value="momo">📱 Mobile Money</option></select></label>
+ <div class="pay" id="pay"></div>
  <label>Remarque<textarea name="rem" rows="2" maxlength="160" placeholder="Ex : pas trop pimenté 🌶️"></textarea></label>
  <div class="btns"><button type="button" class="no" data-close>Retour</button><button type="submit" class="ok">💬 Envoyer la commande</button></div>
 </form></dialog>
@@ -153,109 +178,128 @@ footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
 <div class="toast" id="toast"></div>
 
 <script>
-// Démo : les messages de test arrivent chez Prinel. Pour un vrai client, mettre son numéro.
-const WHATSAPP='2290162249923', NOM="Le Grill d'Or";
-const ZONES=[['emp','🏃 À emporter (gratuit)',0],['pn','🛵 Porto-Novo centre',500],['ou','🛵 Ouando / Tokpota',700],['sp','🛵 Sèmè-Podji',1000],['co','🛵 Cotonou',1500]];
-const MENU=[
- {cat:'🔥 Grillades',items:[
-  {id:'g1',ic:'🍗',n:'Poulet braisé entier',d:'Mariné aux épices, alloco ou frites',p:6000,tag:'Top'},
-  {id:'g2',ic:'🐟',n:'Poisson braisé',d:'Bar ou carpe, piment et oignons',p:4500},
-  {id:'g3',ic:'🍢',n:'Brochettes de bœuf (x4)',d:'Bien épicées',p:2000},
-  {id:'g4',ic:'🥩',n:'Côtes de porc grillées',d:'Sauce maison',p:3500,out:true}]},
- {cat:'🍛 Plats locaux',items:[
-  {id:'l1',ic:'🍛',n:'Riz au gras + poulet',d:'Sauce tomate, poulet braisé',p:1500},
-  {id:'l2',ic:'🥘',n:'Pâte + sauce légumes',d:'Gombo ou légumes, viande',p:1000},
-  {id:'l3',ic:'🫓',n:'Attiéké poisson',d:'Poisson frit, oignons, piment',p:1500},
-  {id:'l4',ic:'🫘',n:'Haricot + gari + alloco',d:'Le classique',p:700}]},
- {cat:'🍔 Fast-food',items:[
-  {id:'f1',ic:'🌯',n:'Shawarma',d:'Poulet ou bœuf, frites dedans',p:2000,tag:'−15 %',old:2350},
-  {id:'f2',ic:'🍔',n:'Burger maison',d:'Steak, cheddar, crudités',p:2500},
-  {id:'f3',ic:'🍕',n:'Pizza moyenne',d:'Reine ou 4 fromages',p:5000},
-  {id:'f4',ic:'🍟',n:'Frites',d:'Grande portion',p:800}]},
- {cat:'🍹 Boissons',items:[
-  {id:'b1',ic:'🧃',n:'Jus de bissap',d:'Maison, 50 cl',p:300},
-  {id:'b2',ic:'🍍',n:"Jus d'ananas",d:'Maison, 50 cl',p:400},
-  {id:'b3',ic:'🥤',n:'Soda',d:'33 cl',p:500},
-  {id:'b4',ic:'🍹',n:'Cocktail sans alcool',d:'Mangue-passion',p:2000}]}
-];
-const ALL={pdj:{id:'pdj',n:'Plat du jour : poulet braisé',p:3500}};MENU.forEach(c=>c.items.forEach(i=>ALL[i.id]=i));
-const cart={};let cat=0,q='';
+/* ================= RÉGLAGES DU RESTAURANT =================
+   Pour un vrai client : changer ces lignes.               */
+const R={
+ nom:"Le Grill d'Or",
+ whatsapp:'2290162249923',            // numéro qui reçoit les commandes (démo : Prinel)
+ ouverture:'09:00', fermeture:'23:00', // horaires (fermé automatiquement en dehors)
+ momo:{MTN:'01 62 24 99 23', Moov:''}, // numéros Mobile Money affichés au client
+ zones:[['emp','🏃 À emporter',0],['pn','🛵 Porto-Novo centre',500],['ou','🛵 Ouando / Tokpota',700],['sp','🛵 Sèmè-Podji',1000],['co','🛵 Cotonou',1500]],
+ // Menu géré par le restaurant : coller ici le lien CSV de son Google Sheets (voir GUIDE-MENU.md)
+ sheet:'',
+ // Menu par défaut (catégorie;id;nom;description;prix;ancien_prix;image;étiquette;disponible)
+ // image = un emoji, ou une photo (ex : photos/pate.jpg). Catégorie « Plat du jour » = mis en avant en haut.
+ menu:`categorie;id;nom;description;prix;ancien_prix;image;etiquette;disponible
+Plat du jour;pdj;Poulet braisé;Plat + alloco + jus inclus;3500;;🍽️;;OUI
+🔥 Grillades;g1;Poulet braisé entier;Mariné aux épices, alloco ou frites;6000;;🍗;Top;OUI
+🔥 Grillades;g2;Poisson braisé;Bar ou carpe, piment et oignons;4500;;🐟;;OUI
+🔥 Grillades;g3;Brochettes de bœuf (x4);Bien épicées;2000;;🍢;;OUI
+🔥 Grillades;g4;Côtes de porc grillées;Sauce maison;3500;;🥩;;NON
+🍛 Plats locaux;l1;Riz au gras + poulet;Sauce tomate, poulet braisé;1500;;🍛;;OUI
+🍛 Plats locaux;l2;Pâte + sauce légumes;Gombo ou légumes, viande;1000;;🥘;;OUI
+🍛 Plats locaux;l3;Attiéké poisson;Poisson frit, oignons, piment;1500;;🫓;;OUI
+🍛 Plats locaux;l4;Haricot + gari + alloco;Le classique;700;;🫘;;OUI
+🍔 Fast-food;f1;Shawarma;Poulet ou bœuf, frites dedans;2000;2350;🌯;−15 %;OUI
+🍔 Fast-food;f2;Burger maison;Steak, cheddar, crudités;2500;;🍔;;OUI
+🍔 Fast-food;f3;Pizza moyenne;Reine ou 4 fromages;5000;;🍕;;OUI
+🍔 Fast-food;f4;Frites;Grande portion;800;;🍟;;OUI
+🍹 Boissons;b1;Jus de bissap;Maison, 50 cl;300;;🧃;;OUI
+🍹 Boissons;b2;Jus d'ananas;Maison, 50 cl;400;;🍍;;OUI
+🍹 Boissons;b3;Soda;33 cl;500;;🥤;;OUI
+🍹 Boissons;b4;Cocktail sans alcool;Mangue-passion;2000;;🍹;;OUI`,
+ avis:[['Awa','Livraison rapide et le poulet était chaud 🔥'],['Koffi','Le shawarma est le meilleur du quartier !'],['Grâce','Commander est super simple, je recommande']]
+};
+/* ========================================================== */
 const $=s=>document.querySelector(s);
 const fmt=n=>new Intl.NumberFormat('fr-FR').format(n)+' F';
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1300)}
-$('#wa').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Bonjour '+NOM+' 👋');
-$('#zone').innerHTML=ZONES.map(z=>`<option value="${z[0]}">${z[1]}${z[2]?' (+'+fmt(z[2])+')':''}</option>`).join('');
-$('#zone').value='pn';
-function ctl(it){if(it.out)return'';const n=cart[it.id]||0;return n?`<div class="q"><button type="button" data-add="${it.id}">+</button><span>${n}</span><button type="button" data-m="${it.id}">−</button></div>`:`<button type="button" class="add" data-add="${it.id}" aria-label="Ajouter">+</button>`}
+
+function parse(txt){const sep=txt.split('\n')[0].includes(';')?';':',';const rows=[];let row=[''],i=0,inq=false;
+ for(const ch of txt.replace(/\r/g,'')){if(inq){if(ch==='"')inq=false;else row[i]+=ch;continue}if(ch==='"')inq=true;else if(ch===sep)row[++i]='';else if(ch==='\n'){rows.push(row);row=[''];i=0}else row[i]+=ch}
+ if(row.join(''))rows.push(row);const h=rows.shift().map(x=>norm(x).trim()),c=n=>h.indexOf(n);
+ return rows.filter(r=>(r[c('nom')]||'').trim()).map((r,k)=>{const g=n=>(r[c(n)]||'').trim();return{cat:g('categorie')||'Autres',id:g('id')||'p'+k,n:g('nom'),d:g('description'),p:parseInt(g('prix').replace(/\D/g,''))||0,old:parseInt(g('ancien_prix').replace(/\D/g,''))||0,ic:g('image')||'🍽️',tag:g('etiquette'),out:/^(non|no|0|epuise)$/i.test(norm(g('disponible')))}})}
+let ITEMS=[],CATS=[],ALL={},PDJ=null;const cart={};let cat=0,q='';
+const pic=s=>/\.(jpe?g|png|webp)$|^https?:/i.test(s)?`<img src="${esc(s)}" alt="" loading="lazy">`:esc(s);
+
+/* ---- 3. Horaires ---- */
+const hm=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};
+function isOpen(d=new Date()){const m=d.getHours()*60+d.getMinutes(),o=hm(R.ouverture),f=hm(R.fermeture);return f>o?(m>=o&&m<f):(m>=o||m<f)}
+function slots(){const out=[],now=new Date(),o=isOpen(now);if(o)out.push(['asap','⚡ Dès que possible']);
+ for(let d=0;d<2;d++){const day=new Date(now);day.setDate(now.getDate()+d);
+  for(let m=hm(R.ouverture)+60;m<=hm(R.fermeture)-30;m+=30){const t=new Date(day);t.setHours(0,m,0,0);if(t-now<45*60000)continue;
+   const lab=(d?'Demain ':"Aujourd'hui ")+String(Math.floor(m/60)).padStart(2,'0')+' h '+String(m%60).padStart(2,'0');out.push([lab,'🕒 '+lab])}}
+ return out}
+function hours(){const o=isOpen();const e=$('#open');const hh=t=>t.replace(/^0/,'').replace(':00',' h').replace(':',' h ');e.textContent=(o?'● Ouvert':'● Fermé')+' · '+hh(R.ouverture)+' – '+hh(R.fermeture);e.classList.toggle('off',!o);$('#closed').classList.toggle('on',!o)}
+
+/* ---- Rendu ---- */
+function ctl(it){if(it.out)return'';const n=cart[it.id]||0;return n?`<div class="q"><button type="button" data-add="${esc(it.id)}">+</button><span>${n}</span><button type="button" data-m="${esc(it.id)}">−</button></div>`:`<button type="button" class="add" data-add="${esc(it.id)}" aria-label="Ajouter">+</button>`}
 function render(){
- $('#nav').innerHTML=['✨ Tout',...MENU.map(c=>c.cat)].map((c,i)=>`<button type="button" class="${i===cat?'on':''}" data-c="${i}">${esc(c)}</button>`).join('');
- const w=norm(q).split(/\s+/).filter(Boolean);
- let h='';MENU.forEach((c,i)=>{if(cat&&cat!==i+1)return;const its=c.items.filter(it=>w.every(x=>norm(it.n+' '+it.d).includes(x)));if(!its.length)return;
-  h+=`<h2>${esc(c.cat)}<small>${its.length} choix</small></h2><div class="list">`+its.map(it=>`<div class="it${it.out?' out':''}"><div class="ph">${it.ic}${it.tag?`<i>${esc(it.tag)}</i>`:''}</div><div class="tx"><b>${esc(it.n)}</b><small>${esc(it.d)}</small><span class="p">${fmt(it.p)}${it.old?`<s>${fmt(it.old)}</s>`:''}</span></div><span id="c-${it.id}">${ctl(it)}</span></div>`).join('')+'</div>'});
+ $('#nav').innerHTML=['✨ Tout',...CATS].map((c,i)=>`<button type="button" class="${i===cat?'on':''}" data-c="${i}">${esc(c)}</button>`).join('');
+ const w=norm(q).split(/\s+/).filter(Boolean);let h='';
+ CATS.forEach((c,i)=>{if(cat&&cat!==i+1)return;const its=ITEMS.filter(it=>it.cat===c&&w.every(x=>norm(it.n+' '+it.d).includes(x)));if(!its.length)return;
+  h+=`<h2>${esc(c)}<small>${its.length} choix</small></h2><div class="list">`+its.map(it=>`<div class="it${it.out?' out':''}"><div class="ph">${pic(it.ic)}${it.tag?`<i>${esc(it.tag)}</i>`:''}</div><div class="tx"><b>${esc(it.n)}</b><small>${esc(it.d)}</small><span class="p">${fmt(it.p)}${it.old>it.p?`<s>${fmt(it.old)}</s>`:''}</span></div><span id="c-${esc(it.id)}">${ctl(it)}</span></div>`).join('')+'</div>'});
  h=h||'<div class="empty">Aucun plat trouvé 😕</div>';
- h+=`<div class="cta"><b>Vous avez un restaurant ? 🍽️</b><p>Prinel crée cette page avec <b>vos plats</b>, <b>vos prix</b> et <b>votre numéro</b>. Vous recevez les commandes prêtes sur WhatsApp.</p><a target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Bonjour Prinel, je veux la même page pour mon restaurant 🍽️')}">💬 Je veux la même</a></div><footer>Page réalisée par Prinel</footer>`;
+ if(!q&&!cat&&R.avis.length)h+=`<h2>⭐ Ils ont commandé</h2><div class="revs">`+R.avis.map(a=>`<div class="rev"><b>${esc(a[0])} <span>★★★★★</span></b>${esc(a[1])}</div>`).join('')+'</div>';
+ h+=`<div class="cta"><b>Vous avez un restaurant ? 🍽️</b><p>Prinel crée cette page avec <b>vos plats</b>, <b>vos prix</b> et <b>votre numéro</b>. Vous changez vous-même votre menu depuis votre téléphone.</p><a target="_blank" rel="noopener" href="https://wa.me/2290162249923?text=${encodeURIComponent('Bonjour Prinel, je veux la même page pour mon restaurant 🍽️')}">💬 Je veux la même</a></div><footer>Page réalisée par Prinel</footer>`;
  $('#list').innerHTML=h;bar();
 }
 function total(){let n=0,t=0;for(const id in cart){n+=cart[id];t+=cart[id]*ALL[id].p}return{n,t}}
 function bar(){const{n,t}=total();$('#bar').classList.toggle('on',n>0);$('#nb').textContent=n;$('#tot').textContent=fmt(t)}
+function refresh(id){const s=document.getElementById('c-'+id);if(s)s.innerHTML=ctl(ALL[id]);bar()}
 document.body.addEventListener('click',e=>{
  const a=e.target.closest('[data-add]'),m=e.target.closest('[data-m]'),c=e.target.closest('[data-c]'),x=e.target.closest('[data-close]');
- if(a){const id=a.dataset.add;cart[id]=(cart[id]||0)+1;const s=document.getElementById('c-'+id);if(s)s.innerHTML=ctl(ALL[id]);bar();toast('✅ Ajouté : '+ALL[id].n)}
- if(m){const id=m.dataset.m;cart[id]--;if(!cart[id])delete cart[id];const s=document.getElementById('c-'+id);if(s)s.innerHTML=ctl(ALL[id]);bar()}
+ if(a){const id=a.dataset.add;if(!ALL[id]||ALL[id].out)return;cart[id]=(cart[id]||0)+1;refresh(id);toast('✅ Ajouté : '+ALL[id].n)}
+ if(m){const id=m.dataset.m;cart[id]--;if(!cart[id])delete cart[id];refresh(id)}
  if(c){cat=+c.dataset.c;render()}
  if(x)x.closest('dialog').close();
 });
 $('#q').oninput=e=>{q=e.target.value;render()};
-function zone(){return ZONES.find(z=>z[0]===$('#zone').value)}
+$('#wa').href='https://wa.me/'+R.whatsapp+'?text='+encodeURIComponent('Bonjour '+R.nom+' 👋');
+
+/* ---- 2. Numéro de commande + client mémorisé ---- */
+function orderNo(){const n=store.get('resto.n',100)+1;store.set('resto.n',n);return '#'+String.fromCharCode(65+new Date().getDate()%26)+n}
+const zone=()=>R.zones.find(z=>z[0]===$('#zone').value)||R.zones[0];
 function recap(){const z=zone(),L=Object.keys(cart);
- $('#recap').innerHTML=L.map(id=>`<div><span>${cart[id]} × ${esc(ALL[id].n)}</span><b>${fmt(cart[id]*ALL[id].p)}</b></div>`).join('')+(z[2]?`<div><span>🛵 Livraison</span><b>${fmt(z[2])}</b></div>`:'')+`<div class="tot"><span>Total</span><span>${fmt(total().t+z[2])}</span></div>`}
-$('#go').onclick=()=>{recap();$('#dlg').showModal()};
-$('#zone').onchange=recap;
-$('#resa').onclick=()=>{$('[name=date]',).valueAsDate=new Date();$('#dlg2').showModal()};
-function send(t){window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t),'_blank','noopener')}
-$('#form').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),z=zone();
- send(`🧪 *DÉMO* — 🔥 *Nouvelle commande — ${NOM}*\n\n`+Object.keys(cart).map(id=>`${cart[id]} × ${ALL[id].n} — ${fmt(cart[id]*ALL[id].p)}`).join('\n')+(z[2]?`\n🛵 Livraison (${z[1].replace('🛵 ','')}) — ${fmt(z[2])}`:'')+`\n*Total : ${fmt(total().t+z[2])}*\n\n👤 ${f.nom}\n${z[2]?'🛵 Livraison':'🏃 À emporter'}`+(f.adr?`\n📍 ${f.adr}`:'')+(f.rem?`\n📝 ${f.rem}`:''));e.target.closest('dialog').close()};
+ $('#recap').innerHTML=L.map(id=>`<div><span>${cart[id]} × ${esc(ALL[id].n)}</span><b>${fmt(cart[id]*ALL[id].p)}</b></div>`).join('')+(z[2]?`<div><span>🛵 Livraison</span><b>${fmt(z[2])}</b></div>`:'')+`<div class="tot"><span>Total</span><span>${fmt(total().t+z[2])}</span></div>`;
+ /* ---- 5. Mobile Money ---- */
+ const mm=Object.entries(R.momo).filter(x=>x[1]);$('#pay').classList.toggle('on',$('#paysel').value==='momo');
+ $('#pay').innerHTML='Envoyez <b>'+fmt(total().t+z[2])+'</b> au :<br>'+mm.map(x=>`${x[0]} : <b>${esc(x[1])}</b>`).join('<br>')+'<br>Puis envoyez la commande : le restaurant vérifie le paiement.'}
+$('#go').onclick=()=>{const me=store.get('resto.client',{});const f=$('#form');
+ ['nom','adr'].forEach(k=>{if(me[k]&&!f[k].value)f[k].value=me[k]});if(me.zone)$('#zone').value=me.zone;
+ $('#quand').innerHTML=slots().map(s=>`<option value="${esc(s[0])}">${esc(s[1])}</option>`).join('');
+ recap();$('#dlg').showModal()};
+$('#zone').onchange=recap;$('#paysel').onchange=recap;
+$('#zone').innerHTML=R.zones.map(z=>`<option value="${z[0]}">${esc(z[1])}${z[2]?' (+'+fmt(z[2])+')':' (gratuit)'}</option>`).join('');$('#zone').value=(R.zones[1]||R.zones[0])[0];
+if(!Object.values(R.momo).some(Boolean))$('#paysel').closest('label').style.display='none';
+$('#resa').onclick=()=>{$('#form2 [name=date]').valueAsDate=new Date();$('#dlg2').showModal()};
+function send(t){window.open('https://wa.me/'+R.whatsapp+'?text='+encodeURIComponent(t),'_blank','noopener')}
+$('#form').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),z=zone(),no=orderNo();
+ store.set('resto.client',{nom:f.nom,adr:f.adr,zone:f.zone});
+ const quand=f.quand==='asap'?'⚡ Dès que possible':'🕒 '+f.quand;
+ send(`🧪 *DÉMO* — 🔥 *Commande ${no} — ${R.nom}*\n\n`+Object.keys(cart).map(id=>`${cart[id]} × ${ALL[id].n} — ${fmt(cart[id]*ALL[id].p)}`).join('\n')+(z[2]?`\n🛵 Livraison (${z[1].replace('🛵 ','')}) — ${fmt(z[2])}`:'')+`\n*Total : ${fmt(total().t+z[2])}*\n\n👤 ${f.nom}\n${z[2]?'🛵 Livraison':'🏃 À emporter'} · ${quand}`+(f.adr?`\n📍 ${f.adr}`:'')+`\n${f.pay==='momo'?'📱 Paiement Mobile Money (à vérifier)':'💵 Paiement en espèces'}`+(f.rem?`\n📝 ${f.rem}`:''));
+ e.target.closest('dialog').close();toast('Commande '+no+' envoyée 👍')};
 $('#form2').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
  const d=new Date(f.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
- send(`🧪 *DÉMO* — 📅 *Réservation — ${NOM}*\n\n👤 ${f.nom}\n📆 ${d} à ${f.heure}\n👥 ${f.pers} personnes`+(f.occ?`\n🎉 ${f.occ}`:''));e.target.closest('dialog').close()};
-// ===== Bon de commande en image =====
-function ticketText(f,z){return Object.keys(cart).map(id=>`${cart[id]} × ${ALL[id].n} — ${fmt(cart[id]*ALL[id].p)}`).join('\n')+(z[2]?`\n🛵 Livraison — ${fmt(z[2])}`:'')+`\nTotal : ${fmt(total().t+z[2])}\n👤 ${f.nom||''}`+(f.adr?`\n📍 ${f.adr}`:'')}
-function rr(x,X,Y,W,H,R){x.beginPath();x.roundRect(X,Y,W,H,R)}
-function ticket(f,z){
- const ids=Object.keys(cart),W=1080,rowH=170,top=300,H=top+ids.length*rowH+(z[2]?90:0)+430;
- const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- x.fillStyle='#0b0b0d';x.fillRect(0,0,W,H);
- const g=x.createRadialGradient(W/2,0,10,W/2,0,700);g.addColorStop(0,'#e1060055');g.addColorStop(1,'#e1060000');x.fillStyle=g;x.fillRect(0,0,W,600);
- x.textAlign='center';x.fillStyle='#fff';x.font='900 72px Poppins, sans-serif';x.fillText(NOM,W/2,120);
- x.fillStyle='#ffcc00';x.font='700 italic 38px Poppins, sans-serif';x.fillText('🧾 Bon de commande',W/2,185);
- x.fillStyle='#9a9aa6';x.font='500 30px Poppins, sans-serif';x.fillText(new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),W/2,240);
- x.textAlign='left';let y=top;
- ids.forEach(id=>{const it=ALL[id];x.fillStyle='#17171b';rr(x,50,y,W-100,rowH-20,28);x.fill();
-  x.fillStyle='#1f1f25';rr(x,70,y+15,120,120,22);x.fill();x.font='80px "Noto Color Emoji", sans-serif';x.textAlign='center';x.fillText(it.ic||'🍽️',130,y+105);
-  x.textAlign='left';x.fillStyle='#fff';x.font='700 40px Poppins, sans-serif';let n=it.n;while(x.measureText(n).width>560&&n.length>4)n=n.slice(0,-2);if(n!==it.n)n+='…';x.fillText(n,220,y+65);
-  x.fillStyle='#9a9aa6';x.font='500 30px Poppins, sans-serif';x.fillText(cart[id]+' × '+fmt(it.p),220,y+112);
-  x.textAlign='right';x.fillStyle='#ffcc00';x.font='800 40px Poppins, sans-serif';x.fillText(fmt(cart[id]*it.p),W-80,y+90);x.textAlign='left';y+=rowH});
- if(z[2]){x.fillStyle='#9a9aa6';x.font='600 34px Poppins, sans-serif';x.fillText('🛵 Livraison · '+z[1].replace('🛵 ',''),70,y+50);x.textAlign='right';x.fillStyle='#fff';x.fillText(fmt(z[2]),W-80,y+50);x.textAlign='left';y+=90}
- x.fillStyle='#e10600';rr(x,50,y+10,W-100,120,28);x.fill();x.fillStyle='#fff';x.font='900 52px Poppins, sans-serif';x.fillText('TOTAL',90,y+90);x.textAlign='right';x.fillText(fmt(total().t+z[2]),W-90,y+90);x.textAlign='left';y+=170;
- x.fillStyle='#fff';x.font='600 36px Poppins, sans-serif';x.fillText('👤 '+(f.nom||'—'),70,y+20);
- x.fillStyle='#9a9aa6';x.font='500 32px Poppins, sans-serif';x.fillText((z[2]?'🛵 Livraison':'🏃 À emporter')+(f.adr?' · 📍 '+f.adr:''),70,y+75);if(f.rem)x.fillText('📝 '+f.rem,70,y+125);
- x.textAlign='center';x.fillStyle='#55555f';x.font='500 26px Poppins, sans-serif';x.fillText('Commande envoyée depuis la page de '+NOM,W/2,H-40);
- return c;
-}
-if($('#photo'))$('#photo').onclick=async()=>{
- const fm=$('#form');if(!fm.reportValidity())return;const f=Object.fromEntries(new FormData(fm)),z=zone();
- await document.fonts.ready;const c=ticket(f,z);
- const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'commande.png',{type:'image/png'});
- const txt=`🧪 DÉMO — Nouvelle commande — ${NOM}\n\n`+ticketText(f,z);
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt,title:'Ma commande'});fm.closest('dialog').close();return}catch(e){if(e.name==='AbortError')return}}
- // Pas de partage d'image possible : on montre l'image à enregistrer, puis on envoie le texte
- const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='commande-'+NOM.replace(/\W+/g,'-')+'.png';a.click();
- toast('📸 Image enregistrée — joignez-la dans WhatsApp');setTimeout(()=>send(txt),900);
-};
-window.__ticket=ticket;
-render();
+ send(`🧪 *DÉMO* — 📅 *Réservation — ${R.nom}*\n\n👤 ${f.nom}\n📆 ${d} à ${f.heure}\n👥 ${f.pers} personnes`+(f.occ?`\n🎉 ${f.occ}`:''));e.target.closest('dialog').close()};
+
+/* ---- 4. Appli installable ---- */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#inst').classList.add('on')});
+$('#instb').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#inst').classList.remove('on')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---- 1. Chargement du menu (Google Sheets du restaurant, sinon menu par défaut) ---- */
+async function load(){let txt=R.menu;
+ if(R.sheet){try{const r=await fetch(R.sheet+(R.sheet.includes('?')?'&':'?')+'t='+Date.now());if(r.ok)txt=await r.text()}catch(e){}}
+ const rows=parse(txt);PDJ=rows.find(x=>norm(x.cat)==='plat du jour');ITEMS=rows.filter(x=>x!==PDJ);
+ CATS=[...new Set(ITEMS.map(x=>x.cat))];ALL={};rows.forEach(x=>ALL[x.id]=x);
+ const b=$('#pdj');if(PDJ&&!PDJ.out){b.style.display='';b.dataset.add=PDJ.id;b.innerHTML=`<span class="px">${fmt(PDJ.p)}</span><span class="ic">${PDJ.ic}</span><b>Plat du jour : ${esc(PDJ.n)}</b><small>${esc(PDJ.d)} · touchez pour ajouter</small>`}else b.style.display='none';
+ hours();render()}
+setInterval(hours,60000);load();
 </script>
 </body>
 </html>
