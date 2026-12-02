@@ -139,8 +139,7 @@ footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
  <label>Livraison<select name="zone" id="zone"></select></label>
  <label>Adresse / repère<input name="adr" maxlength="80" placeholder="Ex : Ouando, près de la pharmacie"></label>
  <label>Remarque<textarea name="rem" rows="2" maxlength="160" placeholder="Ex : pas trop pimenté 🌶️"></textarea></label>
- <button type="button" class="photo" id="photo">📸 Envoyer avec photos (bon de commande)</button>
- <div class="btns"><button type="button" class="no" data-close>Retour</button><button type="submit" class="ok">💬 Envoyer en texte</button></div>
+ <div class="btns"><button type="button" class="no" data-close>Retour</button><button type="submit" class="ok">💬 Envoyer la commande</button></div>
 </form></dialog>
 
 <dialog id="dlg2"><form id="form2" method="dialog">
@@ -245,7 +244,7 @@ function ticket(f,z){
  x.textAlign='center';x.fillStyle='#55555f';x.font='500 26px Poppins, sans-serif';x.fillText('Commande envoyée depuis la page de '+NOM,W/2,H-40);
  return c;
 }
-$('#photo').onclick=async()=>{
+if($('#photo'))$('#photo').onclick=async()=>{
  const fm=$('#form');if(!fm.reportValidity())return;const f=Object.fromEntries(new FormData(fm)),z=zone();
  await document.fonts.ready;const c=ticket(f,z);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'commande.png',{type:'image/png'});
