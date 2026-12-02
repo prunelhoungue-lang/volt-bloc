@@ -90,6 +90,8 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 .btns{display:flex;gap:8px;margin-top:4px}
 .btns button{flex:1;border:0;border-radius:14px;padding:13px;font-weight:700;cursor:pointer}
 .btns .ok{background:var(--wa);color:#fff}
+.photo{border:0;border-radius:14px;padding:13px;font-weight:800;cursor:pointer;background:var(--gold);color:#111;margin-top:4px}
+.tick{display:block;width:100%;border-radius:14px;margin:4px 0}
 .btns .no{background:var(--card2);color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--gold);color:#111;font-weight:700;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:50;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -137,7 +139,8 @@ footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
  <label>Livraison<select name="zone" id="zone"></select></label>
  <label>Adresse / repère<input name="adr" maxlength="80" placeholder="Ex : Ouando, près de la pharmacie"></label>
  <label>Remarque<textarea name="rem" rows="2" maxlength="160" placeholder="Ex : pas trop pimenté 🌶️"></textarea></label>
- <div class="btns"><button type="button" class="no" data-close>Retour</button><button type="submit" class="ok">💬 Envoyer la commande</button></div>
+ <button type="button" class="photo" id="photo">📸 Envoyer avec photos (bon de commande)</button>
+ <div class="btns"><button type="button" class="no" data-close>Retour</button><button type="submit" class="ok">💬 Envoyer en texte</button></div>
 </form></dialog>
 
 <dialog id="dlg2"><form id="form2" method="dialog">
@@ -218,6 +221,41 @@ $('#form').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormDa
 $('#form2').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
  const d=new Date(f.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  send(`🧪 *DÉMO* — 📅 *Réservation — ${NOM}*\n\n👤 ${f.nom}\n📆 ${d} à ${f.heure}\n👥 ${f.pers} personnes`+(f.occ?`\n🎉 ${f.occ}`:''));e.target.closest('dialog').close()};
+// ===== Bon de commande en image =====
+function ticketText(f,z){return Object.keys(cart).map(id=>`${cart[id]} × ${ALL[id].n} — ${fmt(cart[id]*ALL[id].p)}`).join('\n')+(z[2]?`\n🛵 Livraison — ${fmt(z[2])}`:'')+`\nTotal : ${fmt(total().t+z[2])}\n👤 ${f.nom||''}`+(f.adr?`\n📍 ${f.adr}`:'')}
+function rr(x,X,Y,W,H,R){x.beginPath();x.roundRect(X,Y,W,H,R)}
+function ticket(f,z){
+ const ids=Object.keys(cart),W=1080,rowH=170,top=300,H=top+ids.length*rowH+(z[2]?90:0)+430;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#0b0b0d';x.fillRect(0,0,W,H);
+ const g=x.createRadialGradient(W/2,0,10,W/2,0,700);g.addColorStop(0,'#e1060055');g.addColorStop(1,'#e1060000');x.fillStyle=g;x.fillRect(0,0,W,600);
+ x.textAlign='center';x.fillStyle='#fff';x.font='900 72px Poppins, sans-serif';x.fillText(NOM,W/2,120);
+ x.fillStyle='#ffcc00';x.font='700 italic 38px Poppins, sans-serif';x.fillText('🧾 Bon de commande',W/2,185);
+ x.fillStyle='#9a9aa6';x.font='500 30px Poppins, sans-serif';x.fillText(new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),W/2,240);
+ x.textAlign='left';let y=top;
+ ids.forEach(id=>{const it=ALL[id];x.fillStyle='#17171b';rr(x,50,y,W-100,rowH-20,28);x.fill();
+  x.fillStyle='#1f1f25';rr(x,70,y+15,120,120,22);x.fill();x.font='80px "Noto Color Emoji", sans-serif';x.textAlign='center';x.fillText(it.ic||'🍽️',130,y+105);
+  x.textAlign='left';x.fillStyle='#fff';x.font='700 40px Poppins, sans-serif';let n=it.n;while(x.measureText(n).width>560&&n.length>4)n=n.slice(0,-2);if(n!==it.n)n+='…';x.fillText(n,220,y+65);
+  x.fillStyle='#9a9aa6';x.font='500 30px Poppins, sans-serif';x.fillText(cart[id]+' × '+fmt(it.p),220,y+112);
+  x.textAlign='right';x.fillStyle='#ffcc00';x.font='800 40px Poppins, sans-serif';x.fillText(fmt(cart[id]*it.p),W-80,y+90);x.textAlign='left';y+=rowH});
+ if(z[2]){x.fillStyle='#9a9aa6';x.font='600 34px Poppins, sans-serif';x.fillText('🛵 Livraison · '+z[1].replace('🛵 ',''),70,y+50);x.textAlign='right';x.fillStyle='#fff';x.fillText(fmt(z[2]),W-80,y+50);x.textAlign='left';y+=90}
+ x.fillStyle='#e10600';rr(x,50,y+10,W-100,120,28);x.fill();x.fillStyle='#fff';x.font='900 52px Poppins, sans-serif';x.fillText('TOTAL',90,y+90);x.textAlign='right';x.fillText(fmt(total().t+z[2]),W-90,y+90);x.textAlign='left';y+=170;
+ x.fillStyle='#fff';x.font='600 36px Poppins, sans-serif';x.fillText('👤 '+(f.nom||'—'),70,y+20);
+ x.fillStyle='#9a9aa6';x.font='500 32px Poppins, sans-serif';x.fillText((z[2]?'🛵 Livraison':'🏃 À emporter')+(f.adr?' · 📍 '+f.adr:''),70,y+75);if(f.rem)x.fillText('📝 '+f.rem,70,y+125);
+ x.textAlign='center';x.fillStyle='#55555f';x.font='500 26px Poppins, sans-serif';x.fillText('Commande envoyée depuis la page de '+NOM,W/2,H-40);
+ return c;
+}
+$('#photo').onclick=async()=>{
+ const fm=$('#form');if(!fm.reportValidity())return;const f=Object.fromEntries(new FormData(fm)),z=zone();
+ await document.fonts.ready;const c=ticket(f,z);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'commande.png',{type:'image/png'});
+ const txt=`🧪 DÉMO — Nouvelle commande — ${NOM}\n\n`+ticketText(f,z);
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt,title:'Ma commande'});fm.closest('dialog').close();return}catch(e){if(e.name==='AbortError')return}}
+ // Pas de partage d'image possible : on montre l'image à enregistrer, puis on envoie le texte
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='commande-'+NOM.replace(/\W+/g,'-')+'.png';a.click();
+ toast('📸 Image enregistrée — joignez-la dans WhatsApp');setTimeout(()=>send(txt),900);
+};
+window.__ticket=ticket;
 render();
 </script>
 </body>
