@@ -6,7 +6,7 @@
 2. Dans `index.html`, modifier le bloc **RÉGLAGES DU RESTAURANT** :
    - `nom`, `whatsapp` (numéro du restaurant, avec 229),
    - `ouverture` / `fermeture`,
-   - `momo` (numéros MTN / Moov, ou laisser vide pour cacher le Mobile Money),
+   - `momo` (numéros MTN / Moov / Celtiis ; un numéro vide n'est pas affiché),
    - `zones` de livraison et leurs prix,
    - `menu` (ou `sheet`, voir ci-dessous), `avis`.
 3. Enlever le bandeau « Démo Prinel » et le `🧪 *DÉMO*` du message.
