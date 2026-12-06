@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
+<script>if(new URLSearchParams(location.search).get('theme')!=='sombre')document.documentElement.classList.add('marche')</script>
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Votre restaurant en ligne — commandes sur WhatsApp">
@@ -120,6 +121,39 @@ footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
 .rev{flex:none;width:240px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px;color:var(--mute);line-height:1.4}
 .rev b{color:var(--ink);display:block;margin-bottom:4px}
 .rev span{color:var(--gold)}
+
+/* ===== Palette marche (par défaut ; ?theme=sombre pour la version sombre) ===== */
+html.marche{--bg:#F3EBDD;--card:#FFFDF8;--card2:#E9DFCB;--line:#E2D5BC;--ink:#1F3D2B;--mute:#6E7A6F;--sec:#1F3D2B;--acc0:#D9B26F;--red:#1F3D2B;--gold:#D9B26F}
+html.marche,html.marche body{background:var(--bg)}
+html.marche .top{background:color-mix(in srgb,var(--bg) 90%,transparent);border-color:var(--line)}
+html.marche .hero{background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--acc0) 22%,transparent),transparent 60%)}
+html.marche .why div,html.marche .search,html.marche nav button,html.marche .acts a,html.marche .acts button,html.marche .rev,html.marche .it,html.marche .c{background:var(--card);border-color:var(--line);box-shadow:0 6px 18px #0000000d}
+html.marche .sticky{background:var(--bg)}
+html.marche input,html.marche select,html.marche textarea,html.marche .recap,html.marche .pay{background:var(--bg);border-color:var(--line);color:var(--ink)}
+html.marche dialog{background:var(--card);border-color:var(--line);color:var(--ink)}
+html.marche dialog::backdrop{background:#0008}
+html.marche .btns .no,html.marche .q button,html.marche .recap .qq button{background:var(--card2);color:var(--ink)}
+html.marche .cta{background:var(--sec);border:0;color:#fff}
+html.marche .cta p{color:#ffffffcc}
+html.marche footer{color:var(--mute)}
+html.marche .closed div{background:#fff3ef;border-color:#f3c9bd;color:#7a2e1c}
+html.marche .top .open{background:#e7f4ea;border-color:#b9dcc2;color:#1d6b3a}
+html.marche .top .open.off{background:#fdecea;border-color:#f3c3bd;color:#9b2c1f}
+html.marche .toast{background:var(--sec);color:#fff}
+html.marche .demo{background:#1F3D2B;color:#F3EBDD}
+html.marche .top .lg{background:#1F3D2B}
+html.marche .top b span,html.marche .hero h1 span{color:#B8862F}
+html.marche .badge{background:#1F3D2B}
+html.marche .slogan{color:#B8862F}
+html.marche .pdj{background:#D9B26F;color:#1F3D2B;box-shadow:0 0 0 6px #d9b26f33,0 14px 30px #d9b26f33}
+html.marche .pdj .px{background:#1F3D2B}
+html.marche .acts .menu{background:#1F3D2B;border-color:#1F3D2B;color:#fff;box-shadow:0 10px 24px #1f3d2b44}
+html.marche nav button.on{background:#1F3D2B;border-color:#1F3D2B;color:#fff}
+html.marche .it .p,html.marche .recap .tot{color:#1F3D2B}
+html.marche .add{background:#D9B26F;color:#1F3D2B}
+html.marche .it .ph i{background:#1F3D2B}
+html.marche .q button{color:#1F3D2B}
+html.marche .rev span{color:#B8862F}
 </style>
 </head>
 <body>

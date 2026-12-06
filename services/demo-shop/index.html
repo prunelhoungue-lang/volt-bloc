@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
+<script>if(new URLSearchParams(location.search).get('theme')!=='sombre')document.documentElement.classList.add('luxe')</script>
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Votre boutique en ligne — commandes sur WhatsApp">
@@ -119,6 +120,39 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 .cta p{margin:0 0 14px;color:var(--mute);font-size:14px}
 .cta a{display:inline-block;background:var(--wa);color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:12px 18px}
 footer{text-align:center;color:#55555f;font-size:12px;padding:20px 0 0}
+
+/* ===== Palette luxe (par défaut ; ?theme=sombre pour la version sombre) ===== */
+html.luxe{--bg:#EFE9DC;--card:#FFFCF6;--card2:#E6DECD;--line:#DCD2BE;--ink:#1A1A1A;--mute:#6F6A60;--sec:#1A1A1A;--acc0:#D4AF37;--acc:#B8902A;--acc2:#D4AF37}
+html.luxe,html.luxe body{background:var(--bg)}
+html.luxe .top{background:color-mix(in srgb,var(--bg) 90%,transparent);border-color:var(--line)}
+html.luxe .hero{background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--acc0) 22%,transparent),transparent 60%)}
+html.luxe .why div,html.luxe .search,html.luxe nav button,html.luxe .acts a,html.luxe .acts button,html.luxe .rev,html.luxe .it,html.luxe .c{background:var(--card);border-color:var(--line);box-shadow:0 6px 18px #0000000d}
+html.luxe .sticky{background:var(--bg)}
+html.luxe input,html.luxe select,html.luxe textarea,html.luxe .recap,html.luxe .pay{background:var(--bg);border-color:var(--line);color:var(--ink)}
+html.luxe dialog{background:var(--card);border-color:var(--line);color:var(--ink)}
+html.luxe dialog::backdrop{background:#0008}
+html.luxe .btns .no,html.luxe .q button,html.luxe .recap .qq button{background:var(--card2);color:var(--ink)}
+html.luxe .cta{background:var(--sec);border:0;color:#fff}
+html.luxe .cta p{color:#ffffffcc}
+html.luxe footer{color:var(--mute)}
+html.luxe .closed div{background:#fff3ef;border-color:#f3c9bd;color:#7a2e1c}
+html.luxe .top .open{background:#e7f4ea;border-color:#b9dcc2;color:#1d6b3a}
+html.luxe .top .open.off{background:#fdecea;border-color:#f3c3bd;color:#9b2c1f}
+html.luxe .toast{background:var(--sec);color:#fff}
+html.luxe .demo{background:#1A1A1A;color:#EFE9DC}
+html.luxe .top .lg{background:#1A1A1A;color:#D4AF37}
+html.luxe .badge{border-color:#1A1A1A;color:#1A1A1A}
+html.luxe .slogan{color:#B8902A}
+html.luxe .deal{background:#1A1A1A;color:#fff;box-shadow:0 14px 30px #0002}
+html.luxe .deal .px{background:#D4AF37;color:#1A1A1A}
+html.luxe .acts .main{background:#1A1A1A;color:#D4AF37;box-shadow:0 10px 24px #0003}
+html.luxe nav button.on{background:#1A1A1A;border-color:#1A1A1A;color:#D4AF37}
+html.luxe .c .add{background:#1A1A1A;color:#D4AF37}
+html.luxe .c .tag{background:#D4AF37;color:#1A1A1A}
+html.luxe .c .p,html.luxe .recap .tot{color:#1A1A1A}
+html.luxe .c select{background:var(--bg);border-color:var(--line)}
+html.luxe .cta{background:#1A1A1A}
+html.luxe .inst button{border-color:#1A1A1A;color:#1A1A1A;background:#0000000a}
 </style>
 </head>
 <body>
