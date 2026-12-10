@@ -1,0 +1,184 @@
+{
+  "_note": "Données d'exemple pour la démonstration. Les mêmes données sont copiées dans supabase/seed.sql par : npm run seed",
+  "salons": [
+    {
+      "id": "salon-tresses-dor",
+      "slug": "tresses-d-or-fidjrosse",
+      "name": "Atelier Tresses d'Or",
+      "city": "Cotonou",
+      "district": "Fidjrossè",
+      "address": "Rue de la plage, près du carrefour Fidjrossè",
+      "phone": "+2290197000001",
+      "description": {
+        "fr": "Spécialiste des tresses : box braids, nattes collées, twists et knotless.",
+        "en": "Braiding specialists: box braids, cornrows, twists and knotless braids.",
+        "yo": "Àwọn ògbóǹtarìgì irun dídì: box braids, ìpàkọ́, twists àti knotless."
+      },
+      "depositPercent": 30,
+      "coverSeed": 17,
+      "hours": [
+        { "weekday": 0, "opens": "13:00", "closes": "19:00" },
+        { "weekday": 1, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 2, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 3, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 4, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 5, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 6, "opens": "07:30", "closes": "20:00" }
+      ],
+      "services": [
+        { "id": "tdo-box", "category": "tresses", "name": { "fr": "Box braids (mi-dos)", "en": "Box braids (mid-back)", "yo": "Box braids (àárín ẹ̀yìn)" }, "durationMin": 300, "priceXof": 15000 },
+        { "id": "tdo-knotless", "category": "tresses", "name": { "fr": "Knotless braids", "en": "Knotless braids", "yo": "Knotless braids" }, "durationMin": 360, "priceXof": 20000 },
+        { "id": "tdo-twists", "category": "tresses", "name": { "fr": "Twists", "en": "Twists", "yo": "Twists" }, "durationMin": 240, "priceXof": 12000 },
+        { "id": "tdo-nattes", "category": "nattes", "name": { "fr": "Nattes collées", "en": "Cornrows", "yo": "Ìpàkọ́" }, "durationMin": 90, "priceXof": 4000 },
+        { "id": "tdo-enfant", "category": "enfants", "name": { "fr": "Nattes enfant", "en": "Kids' cornrows", "yo": "Ìpàkọ́ ọmọdé" }, "durationMin": 60, "priceXof": 2500 },
+        { "id": "tdo-defait", "category": "soins", "name": { "fr": "Défaire les tresses + shampoing", "en": "Braid removal + wash", "yo": "Títú irun + fífọ̀" }, "durationMin": 90, "priceXof": 3000 }
+      ],
+      "stylists": [
+        { "id": "tdo-fifame", "name": "Fifamè", "specialty": { "fr": "Box braids et knotless", "en": "Box braids and knotless", "yo": "Box braids àti knotless" }, "serviceIds": ["tdo-box", "tdo-knotless", "tdo-twists", "tdo-nattes"] },
+        { "id": "tdo-senan", "name": "Sènan", "specialty": { "fr": "Nattes et coiffures enfants", "en": "Cornrows and kids' styles", "yo": "Ìpàkọ́ àti irun ọmọdé" }, "serviceIds": ["tdo-nattes", "tdo-enfant", "tdo-twists", "tdo-defait"] },
+        { "id": "tdo-mariette", "name": "Mariette", "specialty": { "fr": "Tresses longues", "en": "Long braids", "yo": "Irun dídì gígùn" }, "serviceIds": ["tdo-box", "tdo-knotless", "tdo-defait"] }
+      ]
+    },
+    {
+      "id": "salon-elegance",
+      "slug": "elegance-akpakpa",
+      "name": "Élégance Coiffure",
+      "city": "Cotonou",
+      "district": "Akpakpa",
+      "address": "Avenue de la Libération, en face de la pharmacie",
+      "phone": "+2290197000002",
+      "description": {
+        "fr": "Salon mixte : tissages, perruques, défrisage, coloration et coupes.",
+        "en": "Unisex salon: weaves, wigs, relaxers, colour and cuts.",
+        "yo": "Ṣọ́ọ̀bù fún ọkùnrin àti obìnrin: tissage, wíìgì, ìfàrun, àwọ̀ irun àti gígẹ̀."
+      },
+      "depositPercent": 30,
+      "coverSeed": 42,
+      "hours": [
+        { "weekday": 1, "opens": "08:30", "closes": "19:30" },
+        { "weekday": 2, "opens": "08:30", "closes": "19:30" },
+        { "weekday": 3, "opens": "08:30", "closes": "19:30" },
+        { "weekday": 4, "opens": "08:30", "closes": "19:30" },
+        { "weekday": 5, "opens": "08:30", "closes": "19:30" },
+        { "weekday": 6, "opens": "08:00", "closes": "20:00" }
+      ],
+      "services": [
+        { "id": "ele-tissage", "category": "tissage", "name": { "fr": "Tissage complet", "en": "Full sew-in weave", "yo": "Tissage kíkún" }, "durationMin": 150, "priceXof": 10000 },
+        { "id": "ele-perruque", "category": "tissage", "name": { "fr": "Pose de perruque", "en": "Wig install", "yo": "Fífi wíìgì sí" }, "durationMin": 60, "priceXof": 5000 },
+        { "id": "ele-defrisage", "category": "soins", "name": { "fr": "Défrisage + brushing", "en": "Relaxer + blow-dry", "yo": "Ìfàrun + brushing" }, "durationMin": 90, "priceXof": 5000 },
+        { "id": "ele-couleur", "category": "coloration", "name": { "fr": "Coloration", "en": "Hair colour", "yo": "Àwọ̀ irun" }, "durationMin": 120, "priceXof": 8000 },
+        { "id": "ele-coupe-f", "category": "coupe", "name": { "fr": "Coupe femme", "en": "Women's cut", "yo": "Irun gígẹ̀ obìnrin" }, "durationMin": 45, "priceXof": 3000 },
+        { "id": "ele-coupe-h", "category": "coupe", "name": { "fr": "Coupe homme", "en": "Men's cut", "yo": "Irun gígẹ̀ ọkùnrin" }, "durationMin": 30, "priceXof": 1500 }
+      ],
+      "stylists": [
+        { "id": "ele-gbemisola", "name": "Gbèmisola", "specialty": { "fr": "Tissages et perruques", "en": "Weaves and wigs", "yo": "Tissage àti wíìgì" }, "serviceIds": ["ele-tissage", "ele-perruque", "ele-defrisage", "ele-coupe-f"] },
+        { "id": "ele-afi", "name": "Afi", "specialty": { "fr": "Coloration", "en": "Colour", "yo": "Àwọ̀ irun" }, "serviceIds": ["ele-couleur", "ele-defrisage", "ele-coupe-f"] },
+        { "id": "ele-romaric", "name": "Romaric", "specialty": { "fr": "Coupes homme", "en": "Men's cuts", "yo": "Irun gígẹ̀ ọkùnrin" }, "serviceIds": ["ele-coupe-h", "ele-coupe-f"] }
+      ]
+    },
+    {
+      "id": "salon-barber-house",
+      "slug": "barber-house-calavi",
+      "name": "Barber House",
+      "city": "Abomey-Calavi",
+      "district": "Zogbadjè",
+      "address": "Près du campus, route de l'université",
+      "phone": "+2290197000003",
+      "description": {
+        "fr": "Barbier : dégradés, contours, barbe et coupes enfants. Ouvert tous les jours.",
+        "en": "Barber shop: fades, line-ups, beards and kids' cuts. Open every day.",
+        "yo": "Ṣọ́ọ̀bù onígbàjámọ̀: fade, ìlà irun, irùngbọ̀n àti irun ọmọdé. Ó ṣí lójoojúmọ́."
+      },
+      "depositPercent": 20,
+      "coverSeed": 7,
+      "hours": [
+        { "weekday": 0, "opens": "10:00", "closes": "20:00" },
+        { "weekday": 1, "opens": "09:00", "closes": "21:00" },
+        { "weekday": 2, "opens": "09:00", "closes": "21:00" },
+        { "weekday": 3, "opens": "09:00", "closes": "21:00" },
+        { "weekday": 4, "opens": "09:00", "closes": "21:00" },
+        { "weekday": 5, "opens": "09:00", "closes": "21:00" },
+        { "weekday": 6, "opens": "08:00", "closes": "21:00" }
+      ],
+      "services": [
+        { "id": "bh-degrade", "category": "coupe", "name": { "fr": "Dégradé", "en": "Fade", "yo": "Fade" }, "durationMin": 30, "priceXof": 1500 },
+        { "id": "bh-degrade-barbe", "category": "coupe", "name": { "fr": "Dégradé + barbe", "en": "Fade + beard", "yo": "Fade + irùngbọ̀n" }, "durationMin": 45, "priceXof": 2500 },
+        { "id": "bh-barbe", "category": "barbe", "name": { "fr": "Taille de barbe", "en": "Beard trim", "yo": "Irùngbọ̀n gígẹ̀" }, "durationMin": 20, "priceXof": 1000 },
+        { "id": "bh-enfant", "category": "enfants", "name": { "fr": "Coupe enfant", "en": "Kids' cut", "yo": "Irun gígẹ̀ ọmọdé" }, "durationMin": 30, "priceXof": 1000 },
+        { "id": "bh-couleur", "category": "coloration", "name": { "fr": "Teinture noire", "en": "Black dye", "yo": "Àwọ̀ dúdú" }, "durationMin": 45, "priceXof": 2000 }
+      ],
+      "stylists": [
+        { "id": "bh-koffi", "name": "Koffi", "specialty": { "fr": "Dégradés", "en": "Fades", "yo": "Fade" }, "serviceIds": ["bh-degrade", "bh-degrade-barbe", "bh-barbe", "bh-enfant"] },
+        { "id": "bh-ulrich", "name": "Ulrich", "specialty": { "fr": "Barbe et contours", "en": "Beards and line-ups", "yo": "Irùngbọ̀n àti ìlà irun" }, "serviceIds": ["bh-degrade", "bh-degrade-barbe", "bh-barbe", "bh-couleur"] }
+      ]
+    },
+    {
+      "id": "salon-la-reine",
+      "slug": "la-reine-porto-novo",
+      "name": "Salon La Reine",
+      "city": "Porto-Novo",
+      "district": "Ouando",
+      "address": "Quartier Ouando, derrière le marché",
+      "phone": "+2290197000004",
+      "description": {
+        "fr": "Coiffure femme : tresses, tissages et soins. Fermé le lundi.",
+        "en": "Women's hair: braids, weaves and treatments. Closed on Mondays.",
+        "yo": "Irun obìnrin: irun dídì, tissage àti ìtọ́jú irun. A kì í ṣí ní ọjọ́ Ajé."
+      },
+      "depositPercent": 30,
+      "coverSeed": 91,
+      "hours": [
+        { "weekday": 0, "opens": "10:00", "closes": "18:00" },
+        { "weekday": 2, "opens": "08:00", "closes": "19:00" },
+        { "weekday": 3, "opens": "08:00", "closes": "19:00" },
+        { "weekday": 4, "opens": "08:00", "closes": "19:00" },
+        { "weekday": 5, "opens": "08:00", "closes": "19:00" },
+        { "weekday": 6, "opens": "07:30", "closes": "19:00" }
+      ],
+      "services": [
+        { "id": "lr-box", "category": "tresses", "name": { "fr": "Box braids", "en": "Box braids", "yo": "Box braids" }, "durationMin": 300, "priceXof": 13000 },
+        { "id": "lr-nattes", "category": "nattes", "name": { "fr": "Nattes collées avec mèches", "en": "Cornrows with extensions", "yo": "Ìpàkọ́ pẹ̀lú irun àtọwọ́dá" }, "durationMin": 120, "priceXof": 5000 },
+        { "id": "lr-tissage", "category": "tissage", "name": { "fr": "Tissage", "en": "Weave", "yo": "Tissage" }, "durationMin": 150, "priceXof": 8000 },
+        { "id": "lr-soin", "category": "soins", "name": { "fr": "Soin hydratant", "en": "Moisturising treatment", "yo": "Ìtọ́jú irun" }, "durationMin": 60, "priceXof": 3500 }
+      ],
+      "stylists": [
+        { "id": "lr-hounkpe", "name": "Hounkpè", "specialty": { "fr": "Tresses et nattes", "en": "Braids and cornrows", "yo": "Irun dídì àti ìpàkọ́" }, "serviceIds": ["lr-box", "lr-nattes", "lr-soin"] },
+        { "id": "lr-nadia", "name": "Nadia", "specialty": { "fr": "Tissages et soins", "en": "Weaves and treatments", "yo": "Tissage àti ìtọ́jú irun" }, "serviceIds": ["lr-tissage", "lr-soin", "lr-nattes"] }
+      ]
+    },
+    {
+      "id": "salon-coupe-royale",
+      "slug": "coupe-royale-parakou",
+      "name": "Coupe Royale",
+      "city": "Parakou",
+      "district": "Banikanni",
+      "address": "Carrefour Banikanni",
+      "phone": "+2290197000005",
+      "description": {
+        "fr": "Salon familial : coupes homme et enfant, nattes et défrisage.",
+        "en": "Family salon: men's and kids' cuts, cornrows and relaxers.",
+        "yo": "Ṣọ́ọ̀bù ẹbí: irun gígẹ̀ ọkùnrin àti ọmọdé, ìpàkọ́ àti ìfàrun."
+      },
+      "depositPercent": 25,
+      "coverSeed": 63,
+      "hours": [
+        { "weekday": 1, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 2, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 3, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 4, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 5, "opens": "08:00", "closes": "20:00" },
+        { "weekday": 6, "opens": "08:00", "closes": "20:00" }
+      ],
+      "services": [
+        { "id": "cr-coupe-h", "category": "coupe", "name": { "fr": "Coupe homme", "en": "Men's cut", "yo": "Irun gígẹ̀ ọkùnrin" }, "durationMin": 30, "priceXof": 1000 },
+        { "id": "cr-enfant", "category": "enfants", "name": { "fr": "Coupe enfant", "en": "Kids' cut", "yo": "Irun gígẹ̀ ọmọdé" }, "durationMin": 30, "priceXof": 700 },
+        { "id": "cr-nattes", "category": "nattes", "name": { "fr": "Nattes collées", "en": "Cornrows", "yo": "Ìpàkọ́" }, "durationMin": 90, "priceXof": 3000 },
+        { "id": "cr-defrisage", "category": "soins", "name": { "fr": "Défrisage", "en": "Relaxer", "yo": "Ìfàrun" }, "durationMin": 75, "priceXof": 3500 }
+      ],
+      "stylists": [
+        { "id": "cr-bio", "name": "Bio", "specialty": { "fr": "Coupes homme et enfant", "en": "Men's and kids' cuts", "yo": "Irun gígẹ̀ ọkùnrin àti ọmọdé" }, "serviceIds": ["cr-coupe-h", "cr-enfant"] },
+        { "id": "cr-zenabou", "name": "Zénabou", "specialty": { "fr": "Nattes et défrisage", "en": "Cornrows and relaxers", "yo": "Ìpàkọ́ àti ìfàrun" }, "serviceIds": ["cr-nattes", "cr-defrisage", "cr-enfant"] }
+      ]
+    }
+  ]
+}
